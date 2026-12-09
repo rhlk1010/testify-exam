@@ -72,7 +72,7 @@
         </div>
 
         <div class="toolbar">
-            <div style="display: flex; gap: 12px; align-items: center;">
+            <div id="toolbarLinks" style="display: flex; gap: 12px; align-items: center;">
                 <span class="tag-part">PART-A</span>
                 <span style="color: #dc2626; cursor: pointer;">SYMBOLS</span>
                 <span style="color: #dc2626; cursor: pointer;">INSTRUCTIONS</span>
@@ -100,7 +100,7 @@
                 </div>
 
                 <div style="border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; overflow: hidden;">
-                    <div style="background: #e2e8f0; padding: 6px 10px; font-size: 12px; font-weight: bold;">PART-A Analysis</div>
+                    <div id="analysisTitle" style="background: #e2e8f0; padding: 6px 10px; font-size: 12px; font-weight: bold;">PART-A Analysis</div>
                     <div style="padding: 8px 10px; display: flex; justify-content: space-between; font-size: 12px; border-bottom: 1px solid #e2e8f0;">
                         <span>Answered</span><strong id="statAnswered" style="background: #facc15; padding: 0 6px;">0</strong>
                     </div>
@@ -130,6 +130,8 @@
         let timeLeftSeconds = 1800;
         let timerInterval = null;
         let isReviewMode = false;
+        let sections = ["PART-A"];
+        let activeSection = "PART-A";
 
         async function authenticateAndStart() {
             let uid = document.getElementById('loginId').value.trim();
@@ -184,6 +186,9 @@
                 alert("Error: This test contains no questions.");
                 return;
             }
+            
+            sections = [...new Set(testData.questions.map(q => q.section || "PART-A"))];
+            if (sections.length === 0) sections = ["PART-A"];
 
             document.getElementById('loginModal').style.display = 'none';
             document.getElementById('examApp').style.display = 'block';
@@ -196,9 +201,30 @@
             startTimer();
         }
 
+        function renderToolbarSections() {
+            let html = '<span style="color: #dc2626; cursor: pointer;">SYMBOLS</span><span style="color: #dc2626; cursor: pointer; margin-left: 12px;">INSTRUCTIONS</span><div style="width: 12px;"></div>';
+            sections.forEach(sec => {
+                let bg = sec === activeSection ? "#16a34a" : "#e2e8f0";
+                let col = sec === activeSection ? "#fff" : "#475569";
+                html += `<span style="background: ${bg}; color: ${col}; padding: 4px 10px; border-radius: 4px; cursor: pointer; margin-right: 6px; font-weight: bold;" onclick="jumpToSection('${sec}')">${sec}</span>`;
+            });
+            document.getElementById('toolbarLinks').innerHTML = html;
+            document.getElementById('analysisTitle').innerText = `${activeSection} Analysis`;
+        }
+
+        function jumpToSection(sec) {
+            let idx = testData.questions.findIndex(q => (q.section || "PART-A") === sec);
+            if(idx !== -1) loadQuestion(idx);
+            renderPalette();
+            updateAnalysis();
+        }
+
         function loadQuestion(idx) {
             currentIndex = idx;
             let q = testData.questions[idx];
+            activeSection = q.section || "PART-A";
+            renderToolbarSections();
+            
             document.getElementById('questionHeading').innerText = `Question No. ${idx + 1} of ${testData.questions.length}`;
             document.getElementById('questionText').innerText = q.questionText;
 
@@ -258,7 +284,11 @@
 
         function renderPalette() {
             let html = "";
+            let localIdx = 1;
             testData.questions.forEach((q, idx) => {
+                let qSec = q.section || "PART-A";
+                if (qSec !== activeSection) return;
+
                 let isAns = selectedOptions.hasOwnProperty(idx);
                 let bg = isAns ? "#16a34a" : "#2563eb";
                 if (isReviewMode) {
@@ -270,14 +300,21 @@
                 if (idx === currentIndex && !isReviewMode) bg = "#f59e0b";
                 if (idx === currentIndex && isReviewMode) bg = "#2563eb"; // Blue for current in review
                 
-                html += `<div class="palette-cell" style="background: ${bg};" onclick="loadQuestion(${idx})">${idx + 1}</div>`;
+                html += `<div class="palette-cell" style="background: ${bg};" onclick="loadQuestion(${idx})">${localIdx}</div>`;
+                localIdx++;
             });
             document.getElementById('paletteGrid').innerHTML = html;
         }
 
         function updateAnalysis() {
-            let ansCount = Object.keys(selectedOptions).length;
-            let notAnsCount = testData.questions.length - ansCount;
+            let ansCount = 0;
+            let notAnsCount = 0;
+            testData.questions.forEach((q, idx) => {
+                if ((q.section || "PART-A") === activeSection) {
+                    if (selectedOptions.hasOwnProperty(idx)) ansCount++;
+                    else notAnsCount++;
+                }
+            });
             document.getElementById('statAnswered').innerText = ansCount;
             document.getElementById('statNotAnswered').innerText = notAnsCount;
         }
