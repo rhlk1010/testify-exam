@@ -134,6 +134,7 @@
                     <ul style="margin-left: 20px; list-style-type: square;">
                         <li>Click "Save & Next" to save your response for the current question and move to the next.</li>
                         <li>Click "Mark for Review" if you want to review the question later before submitting.</li>
+                        <li>To deselect/untick an answer, click the selected option again.</li>
                         <li>If Sectional Timer is enabled, you must submit the current section to advance to the next section.</li>
                         <li>The exam will auto-submit when time expires.</li>
                     </ul>
@@ -170,7 +171,7 @@
     <div id="pauseOverlay" class="modal-overlay" style="display: none;">
         <div class="modal-card">
             <h2 style="color: #0f172a; margin-bottom: 8px;">Test Paused / परीक्षा रोक दी गई है</h2>
-            <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">Questions are hidden. Click Resume Test when ready.</p>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">Questions and palette are hidden. Click Resume Test when ready.</p>
             <button onclick="resumeTest()" style="background: #2563eb;">Resume Test / पुनः आरंभ करें</button>
         </div>
     </div>
@@ -637,17 +638,29 @@
 
         function selectOption(oIdx) {
             if (isReviewMode || isPaused) return;
-            selectedOptions[currentIndex] = oIdx;
+            if (selectedOptions[currentIndex] === oIdx) {
+                // Untick / Deselect on second click
+                delete selectedOptions[currentIndex];
+            } else {
+                selectedOptions[currentIndex] = oIdx;
+            }
             loadQuestion(currentIndex);
             renderPalette();
             updateAnalysis();
         }
 
         function saveAndNext() {
-            if (currentIndex < testData.questions.length - 1) {
-                loadQuestion(currentIndex + 1);
+            let sectionQuestions = testData.questions.filter(q => (q.section || "PART-A") === activeSection);
+            let secLocalIdx = sectionQuestions.findIndex(q => q === testData.questions[currentIndex]);
+
+            if (secLocalIdx !== -1 && secLocalIdx < sectionQuestions.length - 1) {
+                let nextQ = sectionQuestions[secLocalIdx + 1];
+                let nextGlobalIdx = testData.questions.indexOf(nextQ);
+                if (nextGlobalIdx !== -1) {
+                    loadQuestion(nextGlobalIdx);
+                }
             } else {
-                alert("This is the last question in the test.");
+                alert(`This is the last question in Section '${activeSection}'. Use section tabs or Submit Section to proceed.`);
             }
         }
 
