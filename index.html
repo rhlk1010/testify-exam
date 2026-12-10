@@ -37,29 +37,122 @@
         .palette-cell { width: 34px; height: 34px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 12px; }
         .palette-cell.answered { background: #16a34a; }
 
-        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 999; }
-        .login-card { background: #fff; padding: 30px; border-radius: 12px; width: 380px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-        .login-card input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-        .login-card button { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        /* Modal & Overlay Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 999; }
+        .modal-card { background: #fff; padding: 28px; border-radius: 12px; width: 420px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+        .modal-card input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+        .modal-card button { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+
+        /* Instructions Modal Specifics */
+        .instructions-card { background: #fff; border-radius: 8px; width: 90%; max-width: 850px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid #cbd5e1; }
+        .instructions-header { background: #d6cdba; padding: 14px 20px; color: #000; font-size: 18px; font-weight: bold; border-bottom: 2px solid #b8ac96; display: flex; justify-content: space-between; align-items: center; }
+        .instructions-body { padding: 20px; font-size: 13px; line-height: 20px; color: #1e293b; }
+
+        .inst-block { border: 1px solid #000; padding: 12px 16px; margin-bottom: 16px; background: #fff; }
+        .inst-title { font-size: 15px; font-weight: bold; color: #000; margin-bottom: 10px; }
+        .inst-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; text-align: center; }
+        .inst-table th, .inst-table td { border: 1px solid #000; padding: 6px 10px; }
+        .inst-table th { background: #dcd5ca; font-weight: bold; }
+
+        .marking-box { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-around; font-weight: bold; font-size: 13px; color: #854d0e; }
+        
+        .result-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+        .result-stat-card { background: #f1f5f9; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
+        .result-stat-val { font-size: 20px; font-weight: bold; margin-top: 4px; }
     </style>
 </head>
 <body>
 
-    <div id="loginModal" class="login-overlay">
-        <div class="login-card">
-            <h2 style="color: #0284c7; margin-bottom: 8px;">TestiFi Web Exam</h2>
-            <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">Enter your App User ID & Password to begin the test.</p>
-            <input type="text" id="loginId" placeholder="User ID (e.g. user@testifi.com)" value="user@testifi.com">
-            <input type="password" id="loginPass" placeholder="Password" value="user123">
-            <button onclick="authenticateAndStart()">Start Mock Test</button>
+    <!-- 1. LOGIN / USER ID MODAL -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 style="color: #0284c7; margin-bottom: 8px;">TestiFi Web Exam Portal</h2>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">Enter your Student User ID & Password to access exam.</p>
+            <input type="text" id="loginId" placeholder="User ID (e.g. student@testifi.com)" value="student@testifi.com">
+            <input type="password" id="loginPass" placeholder="Password" value="student123">
+            <button onclick="authenticateAndStart()">Load Exam Instructions</button>
         </div>
     </div>
 
+    <!-- 2. INSTRUCTIONS SCREEN / MODAL -->
+    <div id="instructionsModal" class="modal-overlay" style="display: none;">
+        <div class="instructions-card">
+            <div class="instructions-header">
+                <span>Instructions, Terms & Conditions / निर्देश एवं नियम</span>
+                <span style="font-size: 13px; color: #475569; font-weight: normal;" id="instExamTitle">SSC Mock Test</span>
+            </div>
+            
+            <div class="instructions-body">
+                <!-- Marking Scheme Banner -->
+                <div class="marking-box">
+                    <span>Correct Option: <strong style="color: #16a34a;" id="instPosMarks">+2.0 Marks</strong></span>
+                    <span>Incorrect Option: <strong style="color: #dc2626;" id="instNegMarks">-0.5 Marks</strong></span>
+                    <span>Unattempted: <strong style="color: #64748b;">0.0 Marks</strong></span>
+                </div>
+
+                <!-- Block 1: Exam Overview -->
+                <div class="inst-block">
+                    <div class="inst-title">1. Exam Overview / परीक्षा का संक्षिप्त विवरण</div>
+                    <ul style="margin-left: 20px; list-style-type: square;">
+                        <li><strong>Duration / समयावधि:</strong> <span id="instDuration">30</span> Minutes / मिनट</li>
+                        <li><strong>Total Questions / कुल प्रश्न:</strong> <span id="instTotalQuestions">0</span> Questions</li>
+                        <li><strong>Negative Marking / ऋणात्मक अंकन:</strong> Dedicated marks deducted for each wrong answer.</li>
+                        <li><strong>Sections / अनुभाग:</strong> <span id="instSectionsCount">1</span> Section(s)</li>
+                    </ul>
+
+                    <table class="inst-table">
+                        <thead>
+                            <tr>
+                                <th>Section / भाग</th>
+                                <th>Subject / विषय</th>
+                                <th>Questions / प्रश्न</th>
+                                <th>Max Marks / अधिकतम अंक</th>
+                            </tr>
+                        </thead>
+                        <tbody id="instTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Block 2: General Guidelines -->
+                <div class="inst-block">
+                    <div class="inst-title">2. General Guidelines & Question Palette / सामान्य निर्देश एवं पैलेट विवरण</div>
+                    <p style="margin-bottom: 8px;">The Question Palette displayed on the right side of the screen will show the status of each question using one of the following color codes:</p>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 12px; font-weight: bold; font-size: 12px;">
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #16a34a; display: inline-block; border-radius: 2px;"></span> Answered (उत्तर दिया)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #2563eb; display: inline-block; border-radius: 2px;"></span> Current / Unanswered</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #9333ea; display: inline-block; border-radius: 2px;"></span> Marked for Review</span>
+                    </div>
+                    <ul style="margin-left: 20px; list-style-type: square;">
+                        <li>Click "Save & Next" to save your response for the current question and move to the next.</li>
+                        <li>Click "Mark for Review" if you want to review the question later before submitting.</li>
+                        <li>The exam will auto-submit when the countdown timer reaches zero.</li>
+                    </ul>
+                </div>
+
+                <!-- Declaration & Start Test Button -->
+                <div style="border-top: 1px solid #cbd5e1; padding-top: 16px; text-align: center;">
+                    <label style="font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 13px;">
+                        <input type="checkbox" id="instAgreeCheckbox" checked>
+                        <span>I have read and understood all instructions / मैंने सभी निर्देश पढ़ और समझ लिए हैं।</span>
+                    </label>
+                    <div style="margin-top: 16px;">
+                        <button onclick="proceedToExam()" style="background: #2563eb; color: #fff; border: none; padding: 12px 36px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer;">
+                            Proceed to Start Test / परीक्षा शुरू करें
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MAIN EXAM APPLICATION UI -->
     <div id="examApp" style="display: none;">
         <div class="exam-header">
             <div class="logo-area">
                 <div class="logo-text">testify</div>
-                <div class="sub-logo" id="examCategoryTitle">SSC MTS 2026: English Language</div>
+                <div class="sub-logo" id="examCategoryTitle">SSC Exam Portal</div>
             </div>
             <div>
                 <h3 id="testMainTitle" style="font-size: 15px; color: #1e293b;">Mock Test</h3>
@@ -67,7 +160,7 @@
             </div>
             <div class="timer-box">
                 <div class="timer-title">Time Left</div>
-                <div class="timer-val" id="timerDisplay">29 : 59</div>
+                <div class="timer-val" id="timerDisplay">30 : 00</div>
             </div>
         </div>
 
@@ -75,7 +168,7 @@
             <div id="toolbarLinks" style="display: flex; gap: 12px; align-items: center;">
                 <span class="tag-part">PART-A</span>
                 <span style="color: #dc2626; cursor: pointer;">SYMBOLS</span>
-                <span style="color: #dc2626; cursor: pointer;">INSTRUCTIONS</span>
+                <span style="color: #dc2626; cursor: pointer;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span>
             </div>
             <div>
                 <button class="btn-action" style="background: #9333ea;" onclick="toggleReview()">Mark for Review</button>
@@ -112,6 +205,39 @@
         </div>
     </div>
 
+    <!-- 4. RESULTS & SCORE CARD MODAL -->
+    <div id="resultsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-card" style="width: 480px; text-align: center;">
+            <h2 style="color: #16a34a; font-size: 24px; margin-bottom: 4px;">Test Completed! 🎉</h2>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">Here is your performance summary</p>
+
+            <div style="background: #f0fdf4; border: 2px solid #22c55e; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                <span style="font-size: 12px; color: #166534; font-weight: bold; text-transform: uppercase;">Total Score Obtained</span>
+                <div style="font-size: 36px; font-weight: 800; color: #15803d; margin: 6px 0;" id="resObtainedScore">0.0 / 0.0</div>
+                <div style="font-size: 13px; font-weight: bold; color: #166534;" id="resAccuracy">Accuracy: 0%</div>
+            </div>
+
+            <div class="result-stat-grid">
+                <div class="result-stat-card">
+                    <span style="font-size: 11px; color: #16a34a; font-weight: bold;">Correct</span>
+                    <div class="result-stat-val" style="color: #16a34a;" id="resCorrect">0</div>
+                </div>
+                <div class="result-stat-card">
+                    <span style="font-size: 11px; color: #dc2626; font-weight: bold;">Incorrect</span>
+                    <div class="result-stat-val" style="color: #dc2626;" id="resIncorrect">0</div>
+                </div>
+                <div class="result-stat-card">
+                    <span style="font-size: 11px; color: #64748b; font-weight: bold;">Skipped</span>
+                    <div class="result-stat-val" style="color: #64748b;" id="resSkipped">0</div>
+                </div>
+            </div>
+
+            <button onclick="closeResultsAndReview()" style="background: #0284c7; width: 100%; padding: 12px; font-size: 15px; font-weight: bold; border-radius: 6px; border: none; color: white; cursor: pointer;">
+                Review Answers & Solution Explanations
+            </button>
+        </div>
+    </div>
+
     <script>
         const firebaseConfig = { projectId: "testify-app-217d7" };
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -121,7 +247,9 @@
             title: "Mock Test",
             category: "SSC",
             questions: [],
-            durationMinutes: 30
+            durationMinutes: 30,
+            positiveMarks: 2.0,
+            negativeMarks: 0.5
         };
 
         let currentIndex = 0;
@@ -186,23 +314,76 @@
                 alert("Error: This test contains no questions.");
                 return;
             }
-            
+
+            // Defaults if not set
+            testData.positiveMarks = parseFloat(testData.positiveMarks) || 2.0;
+            testData.negativeMarks = parseFloat(testData.negativeMarks) || 0.5;
+
             sections = [...new Set(testData.questions.map(q => q.section || "PART-A"))];
             if (sections.length === 0) sections = ["PART-A"];
 
             document.getElementById('loginModal').style.display = 'none';
+
+            // Show Instruction Screen First!
+            showInstructionScreen();
+        }
+
+        function showInstructionScreen() {
+            document.getElementById('instExamTitle').innerText = testData.title || "Mock Test";
+            document.getElementById('instDuration').innerText = testData.durationMinutes || 30;
+            document.getElementById('instTotalQuestions').innerText = testData.questions.length;
+            document.getElementById('instSectionsCount').innerText = sections.length;
+
+            document.getElementById('instPosMarks').innerText = `+${testData.positiveMarks} Marks`;
+            document.getElementById('instNegMarks').innerText = `-${testData.negativeMarks} Marks`;
+
+            // Populate Table
+            let tableHtml = "";
+            let approxPerSection = Math.ceil(testData.questions.length / sections.length);
+
+            sections.forEach((sec, idx) => {
+                let sectionQs = testData.questions.filter(q => (q.section || "PART-A") === sec).length || approxPerSection;
+                let maxMarks = sectionQs * testData.positiveMarks;
+                tableHtml += `
+                    <tr>
+                        <td>Part - ${String.fromCharCode(65 + idx)}</td>
+                        <td>${sec}</td>
+                        <td>${sectionQs}</td>
+                        <td>${maxMarks}</td>
+                    </tr>
+                `;
+            });
+            document.getElementById('instTableBody').innerHTML = tableHtml;
+
+            document.getElementById('instructionsModal').style.display = 'flex';
+        }
+
+        function openInstructionsOverlay() {
+            document.getElementById('instructionsModal').style.display = 'flex';
+        }
+
+        function proceedToExam() {
+            let chk = document.getElementById('instAgreeCheckbox');
+            if (chk && !chk.checked) {
+                alert("Please check the declaration box to proceed / कृपया निर्देशों की पुष्टि करें।");
+                return;
+            }
+
+            document.getElementById('instructionsModal').style.display = 'none';
             document.getElementById('examApp').style.display = 'block';
 
             document.getElementById('testMainTitle').innerText = testData.title || "Mock Test";
             document.getElementById('examCategoryTitle').innerText = `${testData.category || "SSC"} Exam Portal`;
 
-            loadQuestion(0);
-            renderPalette();
-            startTimer();
+            if (!timerInterval && !isReviewMode) {
+                loadQuestion(0);
+                renderPalette();
+                startTimer();
+            }
         }
 
         function renderToolbarSections() {
-            let html = '<span style="color: #dc2626; cursor: pointer;">SYMBOLS</span><span style="color: #dc2626; cursor: pointer; margin-left: 12px;">INSTRUCTIONS</span><div style="width: 12px;"></div>';
+            let html = '<span style="color: #dc2626; cursor: pointer;">SYMBOLS</span><span style="color: #dc2626; cursor: pointer; margin-left: 12px;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span><div style="width: 12px;"></div>';
             sections.forEach(sec => {
                 let bg = sec === activeSection ? "#16a34a" : "#e2e8f0";
                 let col = sec === activeSection ? "#fff" : "#475569";
@@ -224,7 +405,7 @@
             let q = testData.questions[idx];
             activeSection = q.section || "PART-A";
             renderToolbarSections();
-            
+
             document.getElementById('questionHeading').innerText = `Question No. ${idx + 1} of ${testData.questions.length}`;
             document.getElementById('questionText').innerText = q.questionText;
 
@@ -236,7 +417,7 @@
                     if (oIdx === q.correctOptionIndex) bgClass = 'style="background:#dcfce7; border-color:#22c55e;"';
                     else if (isSel && oIdx !== q.correctOptionIndex) bgClass = 'style="background:#fee2e2; border-color:#ef4444;"';
                 }
-                
+
                 html += `
                     <div class="option-row ${isSel && !isReviewMode ? 'selected' : ''}" ${bgClass} onclick="selectOption(${oIdx})">
                         <input type="radio" name="optGroup" ${isSel ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>
@@ -244,11 +425,11 @@
                     </div>
                 `;
             });
-            
+
             if (isReviewMode && q.explanation) {
                 html += `
                     <div style="margin-top: 20px; padding: 15px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px;">
-                        <strong style="color: #166534; font-size: 13px;">Explanation:</strong>
+                        <strong style="color: #166534; font-size: 13px;">Explanation / हल:</strong>
                         <p style="color: #14532d; font-size: 14px; margin-top: 6px; line-height: 20px;">${q.explanation}</p>
                     </div>
                 `;
@@ -296,10 +477,10 @@
                     else if (isAns && selectedOptions[idx] !== q.correctOptionIndex) bg = "#dc2626"; // Red
                     else bg = "#94a3b8"; // Gray if skipped
                 }
-                
+
                 if (idx === currentIndex && !isReviewMode) bg = "#f59e0b";
                 if (idx === currentIndex && isReviewMode) bg = "#2563eb"; // Blue for current in review
-                
+
                 html += `<div class="palette-cell" style="background: ${bg};" onclick="loadQuestion(${idx})">${localIdx}</div>`;
                 localIdx++;
             });
@@ -336,14 +517,41 @@
         function submitTest() {
             if (isReviewMode) return;
             clearInterval(timerInterval);
-            let score = 0;
+
+            let correctCount = 0;
+            let incorrectCount = 0;
+            let unattemptedCount = 0;
+
+            let posMarks = testData.positiveMarks || 2.0;
+            let negMarks = testData.negativeMarks || 0.5;
+
             testData.questions.forEach((q, idx) => {
-                if (selectedOptions[idx] === q.correctOptionIndex) {
-                    score++;
+                if (selectedOptions.hasOwnProperty(idx)) {
+                    if (selectedOptions[idx] === q.correctOptionIndex) {
+                        correctCount++;
+                    } else {
+                        incorrectCount++;
+                    }
+                } else {
+                    unattemptedCount++;
                 }
             });
-            alert(`Test Submitted Successfully!\nYour Score: ${score} / ${testData.questions.length}\n\nYou can now review your answers and explanations.`);
-            
+
+            let totalObtainedScore = (correctCount * posMarks) - (incorrectCount * negMarks);
+            let maxScore = testData.questions.length * posMarks;
+            let accuracy = testData.questions.length > 0 ? Math.round((correctCount / testData.questions.length) * 100) : 0;
+
+            document.getElementById('resObtainedScore').innerText = `${totalObtainedScore.toFixed(1)} / ${maxScore.toFixed(1)}`;
+            document.getElementById('resAccuracy').innerText = `Accuracy: ${accuracy}%`;
+            document.getElementById('resCorrect').innerText = `${correctCount} (+${(correctCount * posMarks).toFixed(1)})`;
+            document.getElementById('resIncorrect').innerText = `${incorrectCount} (-${(incorrectCount * negMarks).toFixed(1)})`;
+            document.getElementById('resSkipped').innerText = unattemptedCount;
+
+            document.getElementById('resultsModal').style.display = 'flex';
+        }
+
+        function closeResultsAndReview() {
+            document.getElementById('resultsModal').style.display = 'none';
             isReviewMode = true;
             document.getElementById('timerDisplay').innerText = "Submitted";
             loadQuestion(0);
