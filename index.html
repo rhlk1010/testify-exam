@@ -61,7 +61,7 @@
         .inst-table th, .inst-table td { border: 1px solid #000; padding: 6px 10px; }
         .inst-table th { background: #dcd5ca; font-weight: bold; }
 
-        .marking-box { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-style: space-around; font-weight: bold; font-size: 13px; color: #854d0e; }
+        .marking-box { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-around; font-weight: bold; font-size: 13px; color: #854d0e; }
         
         .result-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
         .result-stat-card { background: #f1f5f9; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
@@ -169,7 +169,7 @@
     <div id="pauseOverlay" class="modal-overlay" style="display: none;">
         <div class="modal-card">
             <h2 style="color: #0f172a; margin-bottom: 8px;">Test Paused / परीक्षा रोक दी गई है</h2>
-            <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">Timer is paused. Click Resume Test when ready.</p>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">Questions are hidden. Click Resume Test when ready.</p>
             <button onclick="resumeTest()" style="background: #2563eb;">Resume Test / पुनः आरंभ करें</button>
         </div>
     </div>
@@ -383,12 +383,11 @@
             document.getElementById('instPosMarks').innerText = `+${testData.positiveMarks} Marks`;
             document.getElementById('instNegMarks').innerText = `-${testData.negativeMarks} Marks`;
 
-            // Populate Section Table
+            // Populate Section Table with EXACT question counts per section
             let tableHtml = "";
-            let approxPerSection = Math.ceil(testData.questions.length / sections.length);
 
             sections.forEach((sec, idx) => {
-                let sectionQs = testData.questions.filter(q => (q.section || "PART-A") === sec).length || approxPerSection;
+                let sectionQs = testData.questions.filter(q => (q.section || "PART-A") === sec).length;
                 let maxMarks = sectionQs * testData.positiveMarks;
                 tableHtml += `
                     <tr>
@@ -435,12 +434,15 @@
                 clearInterval(timerInterval);
                 timerInterval = null;
             }
+            // Hide workspace while paused
+            document.getElementById('workspace').style.display = 'none';
             document.getElementById('pauseOverlay').style.display = 'flex';
         }
 
         function resumeTest() {
             isPaused = false;
             document.getElementById('pauseOverlay').style.display = 'none';
+            document.getElementById('workspace').style.display = 'flex';
             startTimer();
         }
 
@@ -480,7 +482,12 @@
             activeSection = q.section || "PART-A";
             renderToolbarSections();
 
-            document.getElementById('questionHeading').innerText = `Question No. ${idx + 1} of ${testData.questions.length}`;
+            // Calculate Section-Local Question Number (1 to N for current section)
+            let sectionQuestions = testData.questions.filter(item => (item.section || "PART-A") === activeSection);
+            let secLocalIdx = sectionQuestions.findIndex(item => item === q);
+            if (secLocalIdx === -1) secLocalIdx = 0;
+
+            document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1} of ${sectionQuestions.length} (${activeSection})`;
             document.getElementById('questionText').innerText = q.questionText;
 
             let html = "";
@@ -635,3 +642,5 @@
     </script>
 </body>
 </html>
+}
+}
