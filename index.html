@@ -42,7 +42,6 @@
 
         .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
         .palette-cell { width: 34px; height: 34px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 12px; }
-        .palette-cell.answered { background: #16a34a; }
 
         /* Modal & Overlay Styles */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 999; }
@@ -124,19 +123,20 @@
 
                 <!-- Block 2: General Guidelines & Color Legend -->
                 <div class="inst-block">
-                    <div class="inst-title">2. General Guidelines & Question Palette / सामान्य निर्देश एवं पैलेट विवरण</div>
-                    <p style="margin-bottom: 8px;">The Question Palette displayed on the right side of the screen will show the status of each question using one of the following color codes:</p>
+                    <div class="inst-title">2. Question Palette & Color Scheme / पैलेट रंग विवरण</div>
+                    <p style="margin-bottom: 8px;">The Question Palette displayed on the right side of the screen shows question statuses using color codes:</p>
                     <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 12px; font-weight: bold; font-size: 12px;">
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #16a34a; display: inline-block; border-radius: 2px;"></span> Answered (उत्तर दिया)</span>
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #2563eb; display: inline-block; border-radius: 2px;"></span> Current / Unanswered</span>
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #9333ea; display: inline-block; border-radius: 2px;"></span> Marked for Review</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #1d4ed8; display: inline-block; border-radius: 2px;"></span> Active / Current (Dark Blue)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #16a34a; display: inline-block; border-radius: 2px;"></span> Answered (Green)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #f59e0b; display: inline-block; border-radius: 2px;"></span> Marked for Review (Yellow)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #38bdf8; display: inline-block; border-radius: 2px;"></span> Visited / Unattempted (Light Blue)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #cbd5e1; display: inline-block; border-radius: 2px;"></span> Not Visited (Light Gray)</span>
                     </div>
                     <ul style="margin-left: 20px; list-style-type: square;">
-                        <li>Click "Save & Next" to save your response for the current question and move to the next.</li>
-                        <li>Click "Mark for Review" if you want to review the question later before submitting.</li>
-                        <li>To deselect/untick an answer, click the selected option again.</li>
-                        <li>If Sectional Timer is enabled, you must submit the current section to advance to the next section.</li>
-                        <li>The exam will auto-submit when time expires.</li>
+                        <li>Click "Save & Next" to save response and move forward. Click "Previous" to go back.</li>
+                        <li>Click "Mark for Review" to flag question in Yellow color on the palette.</li>
+                        <li>To untick/deselect an answer, click the selected option again.</li>
+                        <li>If Sectional Timer is enabled, you must submit the current section to advance.</li>
                     </ul>
                 </div>
 
@@ -249,6 +249,7 @@
             </div>
             <div id="toolbarActions">
                 <button class="btn-action" style="background: #9333ea;" onclick="toggleReview()">Mark for Review</button>
+                <button class="btn-action" style="background: #64748b;" onclick="previousQuestion()">Previous</button>
                 <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
                 <button class="btn-action" style="background: #ea580c; display: none;" id="btnSubmitSection" onclick="openSubmitSectionModal()">Submit Section</button>
                 <button class="btn-action" style="background: #dc2626;" id="btnFinalSubmit" onclick="openFinalSubmitModal()">Final Submit</button>
@@ -335,6 +336,7 @@
         let currentIndex = 0;
         let selectedOptions = {};
         let markedReviews = new Set();
+        let visitedQuestions = new Set([0]);
         let overallTimeLeftSeconds = 1800;
         let currentSecTimeLeftSeconds = 900;
         let timerInterval = null;
@@ -596,6 +598,7 @@
 
         function loadQuestion(idx) {
             currentIndex = idx;
+            visitedQuestions.add(idx);
             let q = testData.questions[idx];
             activeSection = q.section || "PART-A";
             renderToolbarSections();
@@ -649,6 +652,23 @@
             updateAnalysis();
         }
 
+        function previousQuestion() {
+            let sectionQuestions = testData.questions.filter(q => (q.section || "PART-A") === activeSection);
+            let secLocalIdx = sectionQuestions.findIndex(q => q === testData.questions[currentIndex]);
+
+            if (secLocalIdx > 0) {
+                let prevQ = sectionQuestions[secLocalIdx - 1];
+                let prevGlobalIdx = testData.questions.indexOf(prevQ);
+                if (prevGlobalIdx !== -1) {
+                    loadQuestion(prevGlobalIdx);
+                    renderPalette();
+                    updateAnalysis();
+                }
+            } else {
+                alert(`This is the first question in Section '${activeSection}'.`);
+            }
+        }
+
         function saveAndNext() {
             let sectionQuestions = testData.questions.filter(q => (q.section || "PART-A") === activeSection);
             let secLocalIdx = sectionQuestions.findIndex(q => q === testData.questions[currentIndex]);
@@ -658,6 +678,8 @@
                 let nextGlobalIdx = testData.questions.indexOf(nextQ);
                 if (nextGlobalIdx !== -1) {
                     loadQuestion(nextGlobalIdx);
+                    renderPalette();
+                    updateAnalysis();
                 }
             } else {
                 alert(`This is the last question in Section '${activeSection}'. Use section tabs or Submit Section to proceed.`);
@@ -682,15 +704,23 @@
                 if (qSec !== activeSection) return;
 
                 let isAns = selectedOptions.hasOwnProperty(idx);
-                let bg = isAns ? "#16a34a" : "#2563eb";
+                let isMarked = markedReviews.has(idx);
+                let isVisited = visitedQuestions.has(idx);
+                let isCurrent = (idx === currentIndex);
+
+                let bg = "#cbd5e1"; // Default Light Gray (Unvisited)
+
                 if (isReviewMode) {
                     if (isAns && selectedOptions[idx] === q.correctOptionIndex) bg = "#16a34a"; // Green
                     else if (isAns && selectedOptions[idx] !== q.correctOptionIndex) bg = "#dc2626"; // Red
-                    else bg = "#94a3b8"; // Gray if skipped
+                    else bg = "#94a3b8"; // Gray
+                } else {
+                    if (isCurrent) bg = "#1d4ed8"; // Dark Blue (Current Active Question)
+                    else if (isMarked) bg = "#f59e0b"; // Yellow (Mark for Review)
+                    else if (isAns) bg = "#16a34a"; // Green (Attempted / Answered)
+                    else if (isVisited) bg = "#38bdf8"; // Light Blue (Visited but Unattempted)
+                    else bg = "#cbd5e1"; // Light Gray (Unvisited)
                 }
-
-                if (idx === currentIndex && !isReviewMode) bg = "#f59e0b";
-                if (idx === currentIndex && isReviewMode) bg = "#2563eb"; // Blue for current in review
 
                 html += `<div class="palette-cell" style="background: ${bg};" onclick="loadQuestion(${idx})">${localIdx}</div>`;
                 localIdx++;
