@@ -34,7 +34,7 @@
         .question-panel { flex: 3; padding: 20px; background: #fff; overflow-y: auto; border-right: 1px solid #cbd5e1; }
         .palette-panel { flex: 1; background: #f8fafc; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; }
 
-        .q-title { font-size: 15px; font-weight: bold; color: #0f172a; margin-bottom: 15px; }
+        .q-title { font-size: 15px; font-weight: bold; color: #0f172a; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
         .q-box { border: 1px solid #e2e8f0; padding: 20px; border-radius: 6px; background: #fff; }
         .option-row { display: flex; align-items: center; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; }
         .option-row.selected { background: #e0f2fe; border-color: #0284c7; font-weight: bold; }
@@ -65,6 +65,8 @@
         .result-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
         .result-stat-card { background: #f1f5f9; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
         .result-stat-val { font-size: 20px; font-weight: bold; margin-top: 4px; }
+        
+        .lang-select-box { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; font-weight: bold; color: #0284c7; background: #fff; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -137,7 +139,7 @@
                         <li>Click "Save & Next" to save response and move forward. Click "Previous" to go back.</li>
                         <li>Click "Mark for Review" to flag question in Yellow color on the palette.</li>
                         <li>To untick/deselect an answer, click the selected option again.</li>
-                        <li>If Sectional Timer is enabled, you must submit the current section to advance.</li>
+                        <li>Select Language dropdown allows switching between allowed section languages (e.g. English, Hindi, etc.).</li>
                     </ul>
                 </div>
 
@@ -259,7 +261,16 @@
 
         <div class="workspace" id="workspace">
             <div class="question-panel">
-                <div class="q-title" id="questionHeading">Question No. 1</div>
+                <div class="q-title">
+                    <span id="questionHeading">Question No. 1</span>
+                    <div>
+                        <span style="font-size: 11px; color: #475569; margin-right: 6px;">Select Language:</span>
+                        <select id="langSelectDropdown" class="lang-select-box" onchange="onLanguageChanged(this.value)">
+                            <option value="ENGLISH">ENGLISH</option>
+                            <option value="HINDI">HINDI</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="q-box">
                     <p id="questionText" style="font-size: 15px; font-weight: 600; line-height: 22px; margin-bottom: 20px;">Loading question...</p>
                     <div id="optionsList"></div>
@@ -331,7 +342,8 @@
             positiveMarks: 2.0,
             negativeMarks: 0.5,
             enableSectionalTimer: false,
-            sectionDurationsMinutes: {}
+            sectionDurationsMinutes: {},
+            sectionLanguagesMap: {}
         };
 
         let currentIndex = 0;
@@ -346,6 +358,7 @@
         let sections = ["PART-A"];
         let activeSection = "PART-A";
         let completedSections = new Set();
+        let currentSelectedLanguage = "ENGLISH";
 
         async function authenticateAndStart() {
             let uid = document.getElementById('loginId').value.trim();
@@ -406,6 +419,7 @@
             testData.negativeMarks = parseFloat(testData.negativeMarks) !== undefined && !isNaN(parseFloat(testData.negativeMarks)) ? parseFloat(testData.negativeMarks) : 0.5;
             testData.enableSectionalTimer = !!testData.enableSectionalTimer;
             testData.sectionDurationsMinutes = testData.sectionDurationsMinutes || {};
+            testData.sectionLanguagesMap = testData.sectionLanguagesMap || {};
 
             sections = [...new Set(testData.questions.map(q => q.section || "PART-A"))];
             if (sections.length === 0) sections = ["PART-A"];
@@ -597,12 +611,37 @@
             submitTest();
         }
 
+        function updateLanguageDropdown() {
+            let allowedLangs = testData.sectionLanguagesMap && testData.sectionLanguagesMap[activeSection] && testData.sectionLanguagesMap[activeSection].length > 0 
+                ? testData.sectionLanguagesMap[activeSection] 
+                : ["ENGLISH", "HINDI"];
+
+            let langSelect = document.getElementById('langSelectDropdown');
+            let html = "";
+            allowedLangs.forEach(lang => {
+                let sel = (lang.toUpperCase() === currentSelectedLanguage.toUpperCase()) ? "selected" : "";
+                html += `<option value="${lang}" ${sel}>${lang}</option>`;
+            });
+            langSelect.innerHTML = html;
+
+            if (!allowedLangs.map(l => l.toUpperCase()).includes(currentSelectedLanguage.toUpperCase())) {
+                currentSelectedLanguage = allowedLangs[0];
+                langSelect.value = currentSelectedLanguage;
+            }
+        }
+
+        function onLanguageChanged(newLang) {
+            currentSelectedLanguage = newLang;
+            loadQuestion(currentIndex);
+        }
+
         function loadQuestion(idx) {
             currentIndex = idx;
             visitedQuestions.add(idx);
             let q = testData.questions[idx];
             activeSection = q.section || "PART-A";
             renderToolbarSections();
+            updateLanguageDropdown();
 
             // Calculate Section-Local Question Number (1 to N for current section)
             let sectionQuestions = testData.questions.filter(item => (item.section || "PART-A") === activeSection);
@@ -610,10 +649,16 @@
             if (secLocalIdx === -1) secLocalIdx = 0;
 
             document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1} of ${sectionQuestions.length} (${activeSection})`;
-            document.getElementById('questionText').innerText = q.questionText;
+
+            // Smart Translation between English & Hindi
+            let isHindiSelected = currentSelectedLanguage.toUpperCase() === "HINDI";
+            let qText = (isHindiSelected && q.questionTextHindi && q.questionTextHindi.trim()) ? q.questionTextHindi : q.questionText;
+            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.size) ? q.optionsHindi : q.options;
+
+            document.getElementById('questionText').innerText = qText;
 
             let html = "";
-            q.options.forEach((opt, oIdx) => {
+            optsList.forEach((opt, oIdx) => {
                 let isSel = selectedOptions[idx] === oIdx;
                 let bgClass = '';
                 if (isReviewMode) {
@@ -629,11 +674,12 @@
                 `;
             });
 
-            if (isReviewMode && q.explanation) {
+            let expText = (isHindiSelected && q.explanationHindi && q.explanationHindi.trim()) ? q.explanationHindi : q.explanation;
+            if (isReviewMode && expText) {
                 html += `
                     <div style="margin-top: 20px; padding: 15px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px;">
                         <strong style="color: #166534; font-size: 13px;">Explanation / हल:</strong>
-                        <p style="color: #14532d; font-size: 14px; margin-top: 6px; line-height: 20px;">${q.explanation}</p>
+                        <p style="color: #14532d; font-size: 14px; margin-top: 6px; line-height: 20px;">${expText}</p>
                     </div>
                 `;
             }
