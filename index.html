@@ -41,7 +41,7 @@
         .option-row input { margin-right: 12px; }
 
         .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
-        .palette-cell { width: 34px; height: 34px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .palette-cell { width: 34px; height: 34px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 12px; position: relative; }
 
         /* Modal & Overlay Styles */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 999; }
@@ -124,11 +124,12 @@
                 <!-- Block 2: General Guidelines & Color Legend -->
                 <div class="inst-block">
                     <div class="inst-title">2. Question Palette & Color Scheme / पैलेट रंग विवरण</div>
-                    <p style="margin-bottom: 8px;">The Question Palette displayed on the right side of the screen shows question statuses using color codes:</p>
+                    <p style="margin-bottom: 8px;">The Question Palette displayed on the right side shows question statuses using color codes:</p>
                     <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 12px; font-weight: bold; font-size: 12px;">
                         <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #1d4ed8; display: inline-block; border-radius: 2px;"></span> Active / Current (Dark Blue)</span>
                         <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #16a34a; display: inline-block; border-radius: 2px;"></span> Answered (Green)</span>
-                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #f59e0b; display: inline-block; border-radius: 2px;"></span> Marked for Review (Yellow)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #f59e0b; display: inline-block; border-radius: 2px; position: relative;"><span style="position: absolute; bottom: 1px; right: 1px; width: 5px; height: 5px; background: #16a34a; border-radius: 50%;"></span></span> Answered & Marked for Review (Yellow + Green Dot)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #f59e0b; display: inline-block; border-radius: 2px;"></span> Unanswered & Marked for Review (Yellow)</span>
                         <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #38bdf8; display: inline-block; border-radius: 2px;"></span> Visited / Unattempted (Light Blue)</span>
                         <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 16px; background: #cbd5e1; display: inline-block; border-radius: 2px;"></span> Not Visited (Light Gray)</span>
                     </div>
@@ -709,20 +710,30 @@
                 let isCurrent = (idx === currentIndex);
 
                 let bg = "#cbd5e1"; // Default Light Gray (Unvisited)
+                let showGreenDot = false;
 
                 if (isReviewMode) {
                     if (isAns && selectedOptions[idx] === q.correctOptionIndex) bg = "#16a34a"; // Green
                     else if (isAns && selectedOptions[idx] !== q.correctOptionIndex) bg = "#dc2626"; // Red
                     else bg = "#94a3b8"; // Gray
                 } else {
-                    if (isCurrent) bg = "#1d4ed8"; // Dark Blue (Current Active Question)
-                    else if (isMarked) bg = "#f59e0b"; // Yellow (Mark for Review)
-                    else if (isAns) bg = "#16a34a"; // Green (Attempted / Answered)
-                    else if (isVisited) bg = "#38bdf8"; // Light Blue (Visited but Unattempted)
-                    else bg = "#cbd5e1"; // Light Gray (Unvisited)
+                    if (isCurrent) {
+                        bg = "#1d4ed8"; // Dark Blue (Current Active Question)
+                    } else if (isMarked) {
+                        bg = "#f59e0b"; // Yellow (Mark for Review)
+                        if (isAns) showGreenDot = true; // Answered + Marked for Review!
+                    } else if (isAns) {
+                        bg = "#16a34a"; // Green (Attempted / Answered)
+                    } else if (isVisited) {
+                        bg = "#38bdf8"; // Light Blue (Visited but Unattempted)
+                    } else {
+                        bg = "#cbd5e1"; // Light Gray (Unvisited)
+                    }
                 }
 
-                html += `<div class="palette-cell" style="background: ${bg};" onclick="loadQuestion(${idx})">${localIdx}</div>`;
+                let greenDotHtml = showGreenDot ? `<span style="position: absolute; bottom: 2px; right: 2px; width: 6px; height: 6px; background: #16a34a; border-radius: 50%; border: 1px solid #fff;"></span>` : '';
+
+                html += `<div class="palette-cell" style="background: ${bg}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 localIdx++;
             });
             document.getElementById('paletteGrid').innerHTML = html;
