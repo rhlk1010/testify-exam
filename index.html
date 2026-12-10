@@ -46,9 +46,9 @@
 
         /* Modal & Overlay Styles */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 999; }
-        .modal-card { background: #fff; padding: 28px; border-radius: 12px; width: 420px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+        .modal-card { background: #fff; padding: 28px; border-radius: 12px; width: 440px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
         .modal-card input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-        .modal-card button { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .modal-card button { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 10px; }
 
         /* Instructions Modal Specifics */
         .instructions-card { background: #fff; border-radius: 8px; width: 90%; max-width: 880px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid #cbd5e1; }
@@ -103,7 +103,7 @@
                     <ul style="margin-left: 20px; list-style-type: square;">
                         <li><strong>Duration / समयावधि:</strong> <span id="instDuration">30</span> Minutes / मिनट</li>
                         <li><strong>Total Questions / कुल प्रश्न:</strong> <span id="instTotalQuestions">0</span> Questions</li>
-                        <li><strong>Marking Scheme / अंकन योजना:</strong> Dedicated positive and negative marks applied dynamically per response.</li>
+                        <li><strong>Sectional Timer / अनुभाग टाइमर:</strong> <span id="instSecTimerBadge" style="color: #ea580c; font-weight: bold;">Disabled</span></li>
                         <li><strong>Sections / अनुभाग:</strong> <span id="instSectionsCount">1</span> Section(s)</li>
                     </ul>
 
@@ -134,7 +134,8 @@
                     <ul style="margin-left: 20px; list-style-type: square;">
                         <li>Click "Save & Next" to save your response for the current question and move to the next.</li>
                         <li>Click "Mark for Review" if you want to review the question later before submitting.</li>
-                        <li>The exam will auto-submit when the countdown timer reaches zero.</li>
+                        <li>If Sectional Timer is enabled, you must submit the current section to advance to the next section.</li>
+                        <li>The exam will auto-submit when time expires.</li>
                     </ul>
                 </div>
 
@@ -174,7 +175,37 @@
         </div>
     </div>
 
-    <!-- 4. MAIN EXAM APPLICATION UI -->
+    <!-- 4. SUBMIT SECTION CONFIRMATION MODAL -->
+    <div id="submitSectionModal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <h3 style="color: #ea580c; margin-bottom: 10px;">Submit Section / अनुभाग सबमिट करें</h3>
+            <p style="font-size: 13px; color: #475569; line-height: 20px; margin-bottom: 20px;">
+                Are you sure you want to submit current section and proceed to the next section? You cannot return to this section once submitted.<br><br>
+                क्या आप यह अनुभाग सबमिट करके अगले अनुभाग पर जाना चाहते हैं?
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="confirmSubmitSection()" style="background: #ea580c; flex: 1;">Submit Section</button>
+                <button onclick="closeSubmitSectionModal()" style="background: #64748b; flex: 1;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. FINAL SUBMIT CONFIRMATION MODAL -->
+    <div id="finalSubmitModal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <h3 style="color: #dc2626; margin-bottom: 10px;">Final Submit Test / परीक्षा सबमिट करें</h3>
+            <p style="font-size: 13px; color: #475569; line-height: 20px; margin-bottom: 20px;">
+                Are you sure you want to Final Submit the complete test? All section responses will be finalized and test score will be calculated.<br><br>
+                क्या आप पूरी परीक्षा सबमिट करना चाहते हैं?
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="confirmFinalSubmit()" style="background: #dc2626; flex: 1;">Final Submit</button>
+                <button onclick="closeFinalSubmitModal()" style="background: #64748b; flex: 1;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. MAIN EXAM APPLICATION UI -->
     <div id="examApp" style="display: none;">
         <div class="exam-header">
             <div class="logo-area">
@@ -198,7 +229,7 @@
                 </button>
 
                 <div class="timer-box">
-                    <div class="timer-title">Time Left</div>
+                    <div class="timer-title" id="timerTitleLabel">Time Left</div>
                     <div class="timer-val" id="timerDisplay">30 : 00</div>
                 </div>
 
@@ -215,10 +246,11 @@
                 <span style="color: #dc2626; cursor: pointer;">SYMBOLS</span>
                 <span style="color: #dc2626; cursor: pointer;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span>
             </div>
-            <div>
+            <div id="toolbarActions">
                 <button class="btn-action" style="background: #9333ea;" onclick="toggleReview()">Mark for Review</button>
                 <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
-                <button class="btn-action" style="background: #dc2626;" onclick="submitTest()">Submit Test</button>
+                <button class="btn-action" style="background: #ea580c; display: none;" id="btnSubmitSection" onclick="openSubmitSectionModal()">Submit Section</button>
+                <button class="btn-action" style="background: #dc2626;" id="btnFinalSubmit" onclick="openFinalSubmitModal()">Final Submit</button>
             </div>
         </div>
 
@@ -250,7 +282,7 @@
         </div>
     </div>
 
-    <!-- 5. RESULTS & SCORE CARD MODAL -->
+    <!-- 7. RESULTS & SCORE CARD MODAL -->
     <div id="resultsModal" class="modal-overlay" style="display: none;">
         <div class="modal-card" style="width: 480px; text-align: center;">
             <h2 style="color: #16a34a; font-size: 24px; margin-bottom: 4px;">Test Completed! 🎉</h2>
@@ -294,18 +326,22 @@
             questions: [],
             durationMinutes: 30,
             positiveMarks: 2.0,
-            negativeMarks: 0.5
+            negativeMarks: 0.5,
+            enableSectionalTimer: false,
+            sectionDurationsMinutes: {}
         };
 
         let currentIndex = 0;
         let selectedOptions = {};
         let markedReviews = new Set();
-        let timeLeftSeconds = 1800;
+        let overallTimeLeftSeconds = 1800;
+        let currentSecTimeLeftSeconds = 900;
         let timerInterval = null;
         let isReviewMode = false;
         let isPaused = false;
         let sections = ["PART-A"];
         let activeSection = "PART-A";
+        let completedSections = new Set();
 
         async function authenticateAndStart() {
             let uid = document.getElementById('loginId').value.trim();
@@ -321,7 +357,7 @@
                     if (doc.exists) {
                         testData = doc.data();
                         if (testData.durationMinutes) {
-                            timeLeftSeconds = testData.durationMinutes * 60;
+                            overallTimeLeftSeconds = testData.durationMinutes * 60;
                         }
                     } else {
                         alert("Error: Test ID not found on cloud database.");
@@ -343,7 +379,7 @@
                         }).join(''));
                         testData = JSON.parse(jsonStr);
                         if (testData.durationMinutes) {
-                            timeLeftSeconds = testData.durationMinutes * 60;
+                            overallTimeLeftSeconds = testData.durationMinutes * 60;
                         }
                     } catch (e) {
                         console.log("Decoding error", e);
@@ -364,9 +400,15 @@
             // Parse positiveMarks and negativeMarks dynamically from created test
             testData.positiveMarks = parseFloat(testData.positiveMarks) !== undefined && !isNaN(parseFloat(testData.positiveMarks)) ? parseFloat(testData.positiveMarks) : 2.0;
             testData.negativeMarks = parseFloat(testData.negativeMarks) !== undefined && !isNaN(parseFloat(testData.negativeMarks)) ? parseFloat(testData.negativeMarks) : 0.5;
+            testData.enableSectionalTimer = !!testData.enableSectionalTimer;
+            testData.sectionDurationsMinutes = testData.sectionDurationsMinutes || {};
 
             sections = [...new Set(testData.questions.map(q => q.section || "PART-A"))];
             if (sections.length === 0) sections = ["PART-A"];
+            activeSection = sections[0];
+
+            let firstSecMins = testData.sectionDurationsMinutes[activeSection] || Math.max(1, Math.floor((testData.durationMinutes || 30) / sections.length));
+            currentSecTimeLeftSeconds = firstSecMins * 60;
 
             document.getElementById('loginModal').style.display = 'none';
 
@@ -382,6 +424,15 @@
 
             document.getElementById('instPosMarks').innerText = `+${testData.positiveMarks} Marks`;
             document.getElementById('instNegMarks').innerText = `-${testData.negativeMarks} Marks`;
+
+            let secBadge = document.getElementById('instSecTimerBadge');
+            if (testData.enableSectionalTimer) {
+                secBadge.innerText = "ENABLED / चालू";
+                secBadge.style.color = "#16a34a";
+            } else {
+                secBadge.innerText = "DISABLED / बंद";
+                secBadge.style.color = "#ea580c";
+            }
 
             // Populate Section Table with EXACT question counts per section
             let tableHtml = "";
@@ -420,6 +471,12 @@
             document.getElementById('testMainTitle').innerText = testData.title || "Mock Test";
             document.getElementById('examCategoryTitle').innerText = `${testData.category || "SSC"} Exam Portal`;
 
+            if (testData.enableSectionalTimer) {
+                document.getElementById('btnSubmitSection').style.display = 'inline-block';
+            } else {
+                document.getElementById('btnSubmitSection').style.display = 'none';
+            }
+
             if (!timerInterval && !isReviewMode) {
                 loadQuestion(0);
                 renderPalette();
@@ -434,7 +491,7 @@
                 clearInterval(timerInterval);
                 timerInterval = null;
             }
-            // Hide workspace while paused
+            // HIDE WORKSPACE SO QUESTIONS CANNOT BE SEEN DURING PAUSE
             document.getElementById('workspace').style.display = 'none';
             document.getElementById('pauseOverlay').style.display = 'flex';
         }
@@ -461,19 +518,79 @@
         function renderToolbarSections() {
             let html = '<span style="color: #dc2626; cursor: pointer;">SYMBOLS</span><span style="color: #dc2626; cursor: pointer; margin-left: 12px;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span><div style="width: 12px;"></div>';
             sections.forEach(sec => {
-                let bg = sec === activeSection ? "#16a34a" : "#e2e8f0";
-                let col = sec === activeSection ? "#fff" : "#475569";
-                html += `<span style="background: ${bg}; color: ${col}; padding: 4px 10px; border-radius: 4px; cursor: pointer; margin-right: 6px; font-weight: bold;" onclick="jumpToSection('${sec}')">${sec}</span>`;
+                let isCompleted = completedSections.has(sec);
+                let bg = sec === activeSection ? "#16a34a" : (isCompleted ? "#94a3b8" : "#e2e8f0");
+                let col = (sec === activeSection || isCompleted) ? "#fff" : "#475569";
+                let label = isCompleted ? `${sec} ✓` : sec;
+                html += `<span style="background: ${bg}; color: ${col}; padding: 4px 10px; border-radius: 4px; cursor: pointer; margin-right: 6px; font-weight: bold;" onclick="jumpToSection('${sec}')">${label}</span>`;
             });
             document.getElementById('toolbarLinks').innerHTML = html;
             document.getElementById('analysisTitle').innerText = `${activeSection} Analysis`;
         }
 
         function jumpToSection(sec) {
+            if (testData.enableSectionalTimer && !isReviewMode) {
+                if (completedSections.has(sec)) {
+                    alert(`Section ${sec} has already been submitted / यह अनुभाग सबमिट हो चुका है।`);
+                    return;
+                }
+                if (sec !== activeSection) {
+                    alert(`Sectional timer is active. Click 'Submit Section' to move forward / आगे बढ़ने के लिए 'Submit Section' बटन दबाएं।`);
+                    return;
+                }
+            }
             let idx = testData.questions.findIndex(q => (q.section || "PART-A") === sec);
             if(idx !== -1) loadQuestion(idx);
             renderPalette();
             updateAnalysis();
+        }
+
+        function openSubmitSectionModal() {
+            if (isReviewMode) return;
+            document.getElementById('submitSectionModal').style.display = 'flex';
+        }
+
+        function closeSubmitSectionModal() {
+            document.getElementById('submitSectionModal').style.display = 'none';
+        }
+
+        function confirmSubmitSection() {
+            closeSubmitSectionModal();
+            submitCurrentSection();
+        }
+
+        function submitCurrentSection() {
+            completedSections.add(activeSection);
+            let nextSec = sections.find(sec => !completedSections.has(sec));
+            if (nextSec) {
+                activeSection = nextSec;
+                let nextMins = testData.sectionDurationsMinutes[activeSection] || Math.max(1, Math.floor(overallTimeLeftSeconds / 60 / (sections.length - completedSections.size)));
+                currentSecTimeLeftSeconds = nextMins * 60;
+
+                let nextIdx = testData.questions.findIndex(q => (q.section || "PART-A") === activeSection);
+                if (nextIdx !== -1) {
+                    loadQuestion(nextIdx);
+                    renderPalette();
+                    updateAnalysis();
+                }
+            } else {
+                // All sections completed -> Final Submit
+                submitTest();
+            }
+        }
+
+        function openFinalSubmitModal() {
+            if (isReviewMode) return;
+            document.getElementById('finalSubmitModal').style.display = 'flex';
+        }
+
+        function closeFinalSubmitModal() {
+            document.getElementById('finalSubmitModal').style.display = 'none';
+        }
+
+        function confirmFinalSubmit() {
+            closeFinalSubmitModal();
+            submitTest();
         }
 
         function loadQuestion(idx) {
@@ -530,7 +647,7 @@
             if (currentIndex < testData.questions.length - 1) {
                 loadQuestion(currentIndex + 1);
             } else {
-                alert("This is the last question. Click Submit Test when finished.");
+                alert("This is the last question in the test.");
             }
         }
 
@@ -584,14 +701,32 @@
         function startTimer() {
             if (timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(() => {
-                if (!isPaused && timeLeftSeconds > 0) {
-                    timeLeftSeconds--;
-                    let m = Math.floor(timeLeftSeconds / 60);
-                    let s = timeLeftSeconds % 60;
+                if (!isPaused && !isReviewMode) {
+                    if (overallTimeLeftSeconds > 0) {
+                        overallTimeLeftSeconds--;
+                    }
+                    
+                    if (testData.enableSectionalTimer) {
+                        if (currentSecTimeLeftSeconds > 0) {
+                            currentSecTimeLeftSeconds--;
+                        } else {
+                            // Current Section time expired!
+                            submitCurrentSection();
+                            return;
+                        }
+                    }
+
+                    let displaySecs = testData.enableSectionalTimer ? currentSecTimeLeftSeconds : overallTimeLeftSeconds;
+                    document.getElementById('timerTitleLabel').innerText = testData.enableSectionalTimer ? "Sec Time" : "Time Left";
+
+                    let m = Math.floor(displaySecs / 60);
+                    let s = displaySecs % 60;
                     document.getElementById('timerDisplay').innerText = `${m < 10 ? '0':''}${m} : ${s < 10 ? '0':''}${s}`;
-                } else if (timeLeftSeconds <= 0) {
-                    clearInterval(timerInterval);
-                    submitTest();
+
+                    if (overallTimeLeftSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        submitTest();
+                    }
                 }
             }, 1000);
         }
@@ -643,4 +778,4 @@
 </body>
 </html>
 }
-}
+}}
