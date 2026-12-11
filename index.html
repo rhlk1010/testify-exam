@@ -7,6 +7,12 @@
     <!-- Firebase SDK Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <!-- KaTeX Math Equation Renderer -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background: #f8fafc; color: #1e293b; }
@@ -15,7 +21,7 @@
         .logo-area { display: flex; flex-direction: column; }
         .logo-text { color: #0284c7; font-size: 22px; font-weight: 800; }
         .sub-logo { color: #475569; font-size: 11px; font-weight: 600; }
-        
+
         .header-actions { display: flex; align-items: center; gap: 12px; }
         .btn-header-icon { background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px; }
         .btn-header-icon:hover { background: #bae6fd; }
@@ -67,6 +73,11 @@
         .result-stat-val { font-size: 20px; font-weight: bold; margin-top: 4px; }
         
         .lang-select-box { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; font-weight: bold; color: #0284c7; background: #fff; cursor: pointer; }
+
+        /* KaTeX Math Equations Styling */
+        .katex-display { margin: 0.5em 0; display: inline-block; }
+        .katex { font-size: 1.1em; font-weight: bold; }
+        .option-row span .katex { display: inline-block; }
     </style>
 </head>
 <body>
@@ -653,7 +664,7 @@
             // Smart Translation between English & Hindi
             let isHindiSelected = currentSelectedLanguage.toUpperCase() === "HINDI";
             let qText = (isHindiSelected && q.questionTextHindi && q.questionTextHindi.trim()) ? q.questionTextHindi : q.questionText;
-            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.size) ? q.optionsHindi : q.options;
+            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.length) ? q.optionsHindi : q.options;
 
             document.getElementById('questionText').innerText = qText;
 
@@ -684,6 +695,36 @@
                 `;
             }
             document.getElementById('optionsList').innerHTML = html;
+
+            // Render LaTeX Equations dynamically with KaTeX
+            if (typeof renderMathInElement === 'function') {
+                setTimeout(() => {
+                    const qElem = document.getElementById('questionText');
+                    if (qElem) {
+                        let content = qElem.innerHTML;
+                        if ((content.includes('\\frac') || content.includes('^') || content.includes('\\sqrt') || content.includes('\\sum')) && !content.includes('$')) {
+                            qElem.innerHTML = '$' + content + '$';
+                        }
+                    }
+                    const optElems = document.querySelectorAll('.option-row span');
+                    optElems.forEach(el => {
+                        let content = el.innerHTML;
+                        if ((content.includes('\\frac') || content.includes('^') || content.includes('\\sqrt') || content.includes('\\sum')) && !content.includes('$')) {
+                            el.innerHTML = '$' + el.innerHTML + '$';
+                        }
+                    });
+
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false},
+                            {left: '\\[', right: '\\]', display: true}
+                        ],
+                        throwOnError : false
+                    });
+                }, 50);
+            }
         }
 
         function selectOption(oIdx) {
@@ -817,8 +858,6 @@
                     }
 
                     let displaySecs = testData.enableSectionalTimer ? currentSecTimeLeftSeconds : overallTimeLeftSeconds;
-                    document.getElementById('timerTitleLabel').innerText = testData.enableSectionalTimer ? "Sec Time" : "Time Left";
-
                     let m = Math.floor(displaySecs / 60);
                     let s = displaySecs % 60;
                     document.getElementById('timerDisplay').innerText = `${m < 10 ? '0':''}${m} : ${s < 10 ? '0':''}${s}`;
@@ -877,5 +916,3 @@
     </script>
 </body>
 </html>
-}
-}}
