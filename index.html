@@ -7,12 +7,12 @@
     <!-- Firebase SDK Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    
+
     <!-- KaTeX Math Equation Renderer -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-    
+
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background: #f8fafc; color: #1e293b; }
@@ -67,17 +67,12 @@
         .inst-table th { background: #dcd5ca; font-weight: bold; }
 
         .marking-box { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-around; font-weight: bold; font-size: 13px; color: #854d0e; }
-        
+
         .result-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
         .result-stat-card { background: #f1f5f9; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
         .result-stat-val { font-size: 20px; font-weight: bold; margin-top: 4px; }
-        
-        .lang-select-box { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; font-weight: bold; color: #0284c7; background: #fff; cursor: pointer; }
 
-        /* KaTeX Math Equations Styling */
-        .katex-display { margin: 0.5em 0; display: inline-block; }
-        .katex { font-size: 1.1em; font-weight: bold; }
-        .option-row span .katex { display: inline-block; }
+        .lang-select-box { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; font-weight: bold; color: #0284c7; background: #fff; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -100,7 +95,7 @@
                 <span>Instructions, Terms & Conditions / निर्देश एवं नियम</span>
                 <span style="font-size: 13px; color: #475569; font-weight: normal;" id="instExamTitle">SSC Mock Test</span>
             </div>
-            
+
             <div class="instructions-body">
                 <!-- Marking Scheme Banner -->
                 <div class="marking-box">
@@ -283,7 +278,8 @@
                     </div>
                 </div>
                 <div class="q-box">
-                    <p id="questionText" style="font-size: 15px; font-weight: 600; line-height: 22px; margin-bottom: 20px;">Loading question...</p>
+                    <p id="questionText" style="font-size: 15px; font-weight: 600; line-height: 22px; margin-bottom: 15px;">Loading question...</p>
+                    <div id="figureContainer" style="display: none; margin-bottom: 20px;"></div>
                     <div id="optionsList"></div>
                 </div>
             </div>
@@ -623,8 +619,8 @@
         }
 
         function updateLanguageDropdown() {
-            let allowedLangs = testData.sectionLanguagesMap && testData.sectionLanguagesMap[activeSection] && testData.sectionLanguagesMap[activeSection].length > 0 
-                ? testData.sectionLanguagesMap[activeSection] 
+            let allowedLangs = testData.sectionLanguagesMap && testData.sectionLanguagesMap[activeSection] && testData.sectionLanguagesMap[activeSection].length > 0
+                ? testData.sectionLanguagesMap[activeSection]
                 : ["ENGLISH", "HINDI"];
 
             let langSelect = document.getElementById('langSelectDropdown');
@@ -668,6 +664,25 @@
 
             document.getElementById('questionText').innerText = qText;
 
+            // Render Figure / Graph / Chart / Table if present
+            let figContainer = document.getElementById('figureContainer');
+            if (q.figureDescription && q.figureDescription.trim() !== '') {
+                let figData = q.figureDescription.trim();
+                let figHtml = '';
+                if (figData.startsWith('data:image')) {
+                    figHtml = `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;"><img src="${figData}" style="max-width: 100%; max-height: 380px; height: auto; border-radius: 6px; display: inline-block; vertical-align: top;" /></div>`;
+                } else if (figData.startsWith('<svg') || figData.startsWith('<table')) {
+                    figHtml = `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; overflow-x: auto;">${figData}</div>`;
+                } else {
+                    figHtml = `<div style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 500; color: #1e293b;">${figData}</div>`;
+                }
+                figContainer.innerHTML = figHtml;
+                figContainer.style.display = 'block';
+            } else {
+                figContainer.innerHTML = '';
+                figContainer.style.display = 'none';
+            }
+
             let html = "";
             optsList.forEach((opt, oIdx) => {
                 let isSel = selectedOptions[idx] === oIdx;
@@ -699,22 +714,16 @@
             // Render LaTeX Equations dynamically with KaTeX
             if (typeof renderMathInElement === 'function') {
                 setTimeout(() => {
-                    const qElem = document.getElementById('questionText');
-                    if (qElem) {
-                        let content = qElem.innerHTML;
-                        if ((content.includes('\\frac') || content.includes('^') || content.includes('\\sqrt') || content.includes('\\sum')) && !content.includes('$')) {
-                            qElem.innerHTML = '$' + content + '$';
-                        }
-                    }
-                    const optElems = document.querySelectorAll('.option-row span');
-                    optElems.forEach(el => {
-                        let content = el.innerHTML;
-                        if ((content.includes('\\frac') || content.includes('^') || content.includes('\\sqrt') || content.includes('\\sum')) && !content.includes('$')) {
-                            el.innerHTML = '$' + el.innerHTML + '$';
-                        }
+                    renderMathInElement(document.getElementById('questionText'), {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false},
+                            {left: '\\[', right: '\\]', display: true}
+                        ],
+                        throwOnError : false
                     });
-
-                    renderMathInElement(document.body, {
+                    renderMathInElement(document.getElementById('optionsList'), {
                         delimiters: [
                             {left: '$$', right: '$$', display: true},
                             {left: '$', right: '$', display: false},
@@ -846,7 +855,7 @@
                     if (overallTimeLeftSeconds > 0) {
                         overallTimeLeftSeconds--;
                     }
-                    
+
                     if (testData.enableSectionalTimer) {
                         if (currentSecTimeLeftSeconds > 0) {
                             currentSecTimeLeftSeconds--;
