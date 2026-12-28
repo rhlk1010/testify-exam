@@ -15,6 +15,46 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 
     <style>
+        /* RAILWAY THEME OVERRIDES */
+        body.railway-theme .exam-header { background: #157BB7; color: white; border-bottom: none; padding: 6px 15px; }
+        body.railway-theme .logo-text { color: white; font-size: 16px; }
+        body.railway-theme .sub-logo { display: none; }
+        body.railway-theme .btn-header-icon { background: rgba(51,65,85,0.5); color: white; border: none; font-size: 10px; padding: 4px 8px; }
+        body.railway-theme .btn-header-icon:hover { background: rgba(51,65,85,0.8); }
+        body.railway-theme .timer-box { background: transparent; border: none; padding: 0; color: #0F172A; text-align: left; }
+        body.railway-theme .timer-title { display: none; }
+        body.railway-theme .timer-val { font-size: 14px; font-weight: bold; color: #0F172A; }
+        body.railway-theme .photo-box { background: transparent; border: none; width: auto; font-size: 12px; font-weight: bold; }
+
+        body.railway-theme .railway-secondary-header { display: flex !important; justify-content: space-between; align-items: center; padding: 4px 15px; background: white; border-bottom: 1px solid #cbd5e1; }
+
+        body.railway-theme .toolbar { background: #157BB7; padding: 0 4px; border-bottom: 1px solid #cbd5e1; align-items: flex-end; }
+        body.railway-theme .tag-part { background: #2493D3; color: white; border-radius: 4px 4px 0 0; padding: 6px 12px; margin-right: 2px; cursor: pointer; }
+        body.railway-theme .tag-part.active { background: #2493D3; }
+        body.railway-theme .tag-part:not(.active) { background: #157BB7; }
+
+        body.railway-theme #toolbarActions { display: none; }
+        body.railway-theme .q-title { background: white; padding: 6px 10px; border-bottom: 1px solid #cbd5e1; margin-bottom: 0; }
+        body.railway-theme .lang-bar { background: #2493D3; padding: 4px 10px; text-align: right; color: white; font-size: 11px; display: block !important; }
+        body.railway-theme .lang-select-box { border-radius: 2px; padding: 2px 4px; font-size: 11px; }
+
+        body.railway-theme .q-box { border: none; padding: 15px; position: relative; overflow: hidden; }
+        body.railway-theme .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 80px; color: rgba(0,0,0,0.03); font-weight: bold; pointer-events: none; z-index: 1; user-select: none; display: block !important; }
+
+        body.railway-theme .option-row { border: none; margin: 4px 0; padding: 8px; z-index: 2; position: relative; }
+        body.railway-theme .option-row.selected { background: transparent; border: none; }
+
+        body.railway-theme .railway-bottom-bar { display: flex !important; justify-content: space-between; padding: 10px 15px; background: #f8fafc; border-top: 1px solid #cbd5e1; }
+        body.railway-theme .railway-bottom-bar .btn-action { border-radius: 2px; font-size: 11px; padding: 8px 12px; background: #2493D3; color: #fff; font-weight: bold; border: none; cursor: pointer; }
+        body.railway-theme .railway-bottom-bar .btn-outline { background: transparent; border: 1px solid #cbd5e1; color: #1e293b; border-radius: 2px; padding: 8px 12px; font-size: 11px; font-weight: bold; cursor: pointer; }
+
+        body.railway-theme .palette-panel { padding: 8px; background: white; border-left: 1px solid #cbd5e1; }
+        body.railway-theme .palette-grid { gap: 6px; }
+        body.railway-theme .palette-cell { border-radius: 8px 8px 2px 2px; width: 32px; height: 32px; font-size: 13px; }
+
+        body.railway-theme .railway-status-box { font-size: 10px; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+        body.railway-theme .railway-status-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: white; border-radius: 6px 6px 2px 2px; font-weight: bold; font-size: 11px; }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background: #f8fafc; color: #1e293b; }
 
@@ -251,6 +291,17 @@
             </div>
         </div>
 
+        <div class="railway-secondary-header" style="display: none;">
+            <div style="font-weight: bold; font-size: 12px; color: #334155;">Sections</div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div class="timer-val" id="railwayTimerDisplay">Time Left : 30:00</div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 24px;">👤</span>
+                    <span style="font-size: 12px; font-weight: bold; color: #334155;">John Smith</span>
+                </div>
+            </div>
+        </div>
+
         <div class="toolbar">
             <div id="toolbarLinks" style="display: flex; gap: 12px; align-items: center;">
                 <span class="tag-part">PART-A</span>
@@ -270,7 +321,7 @@
             <div class="question-panel">
                 <div class="q-title">
                     <span id="questionHeading">Question No. 1</span>
-                    <div>
+                    <div id="sscLangBox">
                         <span style="font-size: 11px; color: #475569; margin-right: 6px;">Select Language:</span>
                         <select id="langSelectDropdown" class="lang-select-box" onchange="onLanguageChanged(this.value)">
                             <option value="ENGLISH">ENGLISH</option>
@@ -278,7 +329,17 @@
                         </select>
                     </div>
                 </div>
+
+                <div class="lang-bar" style="display: none;" id="railwayLangBar">
+                    View in :
+                    <select id="railwayLangSelect" class="lang-select-box" onchange="onLanguageChanged(this.value)">
+                        <option value="ENGLISH">ENGLISH</option>
+                        <option value="HINDI">HINDI</option>
+                    </select>
+                </div>
+
                 <div class="q-box">
+                    <div class="watermark" style="display:none;" id="railwayWatermark">Testifi</div>
                     <p id="questionText" style="font-size: 15px; font-weight: 600; line-height: 22px; margin-bottom: 15px;">Loading question...</p>
                     <div id="figureContainer" style="display: none; margin-bottom: 20px;"></div>
                     <div id="optionsList"></div>
@@ -286,8 +347,26 @@
             </div>
 
             <div class="palette-panel">
+                <div id="railwayPaletteStats" style="display: none; margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#399500;" id="rStatAns">0</span> Answered</div>
+                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#DF4428;" id="rStatNotAns">0</span> Not Answered</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#EAEAEA; color:#000; border-radius:50%;" id="rStatNotVis">0</span> Not Visited</div>
+                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#5C3195;" id="rStatMark">0</span> Marked for Review</div>
+                    </div>
+                    <div class="railway-status-box">
+                        <span class="railway-status-icon" style="background:#5C3195; position:relative;" id="rStatAnsMark">
+                            0<span style="position:absolute; bottom:1px; right:1px; width:4px; height:4px; background:#399500; border-radius:50%;"></span>
+                        </span> Answered & Marked for Review (will also be evaluated)
+                    </div>
+                    <div style="background:#2493D3; color:white; padding:4px; font-size:11px; font-weight:bold; margin-top:8px;" id="railwayPaletteTitle">RRB NTPC</div>
+                    <div style="background:#E2E8F0; color:black; padding:4px; font-size:10px; font-weight:bold;">Choose a Question</div>
+                </div>
+
                 <div>
-                    <h4 style="font-size: 13px; font-weight: bold; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 10px;">Question Palette</h4>
+                    <h4 id="sscPaletteTitle" style="font-size: 13px; font-weight: bold; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 10px;">Question Palette</h4>
                     <div class="palette-grid" id="paletteGrid"></div>
                 </div>
 
@@ -302,6 +381,19 @@
                 </div>
             </div>
         </div>
+
+        <div class="railway-bottom-bar" style="display: none;">
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-outline" onclick="toggleReview()">Mark for Review & Next</button>
+                <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-outline" onclick="previousQuestion()">Previous</button>
+                <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
+                <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8;">Submit</button>
+            </div>
+        </div>
+
     </div>
 
     <!-- 7. RESULTS & SCORE CARD MODAL -->
@@ -481,6 +573,27 @@
         }
 
         function showInstructionScreen() {
+            if (testData.category && testData.category.toLowerCase() === 'railway') {
+                document.body.classList.add('railway-theme');
+                document.querySelector('.railway-secondary-header').style.display = 'flex';
+                document.querySelector('.railway-bottom-bar').style.display = 'flex';
+                document.getElementById('railwayLangBar').style.display = 'block';
+                document.getElementById('railwayWatermark').style.display = 'block';
+                document.getElementById('railwayPaletteStats').style.display = 'block';
+                document.getElementById('railwayPaletteTitle').innerText = testData.title || "Railway Test";
+                
+                document.getElementById('toolbarLinks').style.display = 'none';
+                document.getElementById('analysisTitle').parentElement.style.display = 'none';
+                document.getElementById('sscLangBox').style.display = 'none';
+                document.getElementById('sscPaletteTitle').style.display = 'none';
+                
+                document.querySelector('.logo-text').innerText = testData.title || "Railway Mock Test";
+                document.getElementById('testMainTitle').style.display = 'none';
+                document.querySelector('.header-actions .photo-box').parentElement.style.display = 'none';
+            } else {
+                document.querySelector('.logo-text').innerText = "testify";
+            }
+
             document.getElementById('instExamTitle').innerText = testData.title || "Mock Test";
             document.getElementById('instDuration').innerText = testData.durationMinutes || 30;
             document.getElementById('instTotalQuestions').innerText = testData.questions.length;
@@ -694,7 +807,14 @@
             let secLocalIdx = sectionQuestions.findIndex(item => item === q);
             if (secLocalIdx === -1) secLocalIdx = 0;
 
-            document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1} of ${sectionQuestions.length} (${activeSection})`;
+            let isRailway = document.body.classList.contains('railway-theme');
+            if (isRailway) {
+                let pMarks = testData.positiveMarks || 1.0;
+                let nMarks = testData.negativeMarks || 0.33;
+                document.getElementById('questionHeading').innerHTML = `Question No. ${secLocalIdx + 1} <span style="float:right; font-size:10px; color:#475569; font-weight:normal; margin-top:2px;">Marks for correct answer: ${pMarks} | Negative Marks: ${nMarks}</span>`;
+            } else {
+                document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1} of ${sectionQuestions.length} (${activeSection})`;
+            }
 
             // Smart Translation between English & Hindi
             let isHindiSelected = currentSelectedLanguage.toUpperCase() === "HINDI";
@@ -751,11 +871,18 @@
                     optFigHtml += `<div style="margin-top:6px; text-align:center;"><img src="${imgSrc}" style="max-width:100%; max-height:220px; border-radius:6px;" /></div>`;
                 });
 
+                let isSelected = selectedOptions[currentIndex] === oIdx;
+                let isRailway = document.body.classList.contains('railway-theme');
+                
+                let radioHtml = isRailway 
+                    ? `<div style="width:16px; height:16px; border-radius:50%; border:1px solid ${isSelected ? '#2493D3' : '#cbd5e1'}; display:flex; align-items:center; justify-content:center; margin-right:12px; background:${isSelected ? '#2493D3' : 'transparent'};"><div style="width:6px; height:6px; border-radius:50%; background:white; display:${isSelected ? 'block' : 'none'};"></div></div>`
+                    : `<input type="radio" name="optGroup" ${isSelected ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>`;
+
                 html += `
-                    <div class="option-row ${isSel && !isReviewMode ? 'selected' : ''}" ${bgClass} onclick="selectOption(${oIdx})">
-                        <input type="radio" name="optGroup" ${isSel ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>
+                    <div class="option-row ${isSelected && !isReviewMode ? 'selected' : ''}" ${bgClass} onclick="selectOption(${oIdx})">
+                        ${radioHtml}
                         <div style="flex:1;">
-                            <span>(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+                            <span style="font-size: 14px; color: #1e293b;">(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
                             ${optFigHtml}
                         </div>
                     </div>
@@ -837,6 +964,14 @@
             }
         }
 
+        function clearResponse() {
+            if (isReviewMode || isPaused) return;
+            delete selectedOptions[currentIndex];
+            loadQuestion(currentIndex);
+            renderPalette();
+            updateAnalysis();
+        }
+
         function saveAndNext() {
             let sectionQuestions = testData.questions.filter(q => (q.section || "PART-A") === activeSection);
             let secLocalIdx = sectionQuestions.findIndex(q => q === testData.questions[currentIndex]);
@@ -879,28 +1014,37 @@
                 let bg = "#cbd5e1"; // Default Light Gray (Unvisited)
                 let showGreenDot = false;
 
+                let tcolor = "#fff";
+                let bradius = "4px";
+                let isRailway = document.body.classList.contains('railway-theme');
+
                 if (isReviewMode) {
                     if (isAns && selectedOptions[idx] === q.correctOptionIndex) bg = "#16a34a"; // Green
                     else if (isAns && selectedOptions[idx] !== q.correctOptionIndex) bg = "#dc2626"; // Red
                     else bg = "#94a3b8"; // Gray
                 } else {
-                    if (isCurrent) {
-                        bg = "#1d4ed8"; // Dark Blue (Current Active Question)
-                    } else if (isMarked) {
-                        bg = "#f59e0b"; // Yellow (Mark for Review)
-                        if (isAns) showGreenDot = true; // Answered + Marked for Review!
-                    } else if (isAns) {
-                        bg = "#16a34a"; // Green (Attempted / Answered)
-                    } else if (isVisited) {
-                        bg = "#38bdf8"; // Light Blue (Visited but Unattempted)
+                    if (isRailway) {
+                        if (isCurrent && !isAns && !isMarked && !isVisited) { bg = "#DF4428"; } // Current not visited/answered -> treated as not answered by TCS iON until moved
+                        else if (isAns && isMarked) { bg = "#5C3195"; showGreenDot = true; }
+                        else if (isAns) { bg = "#399500"; }
+                        else if (isMarked) { bg = "#5C3195"; }
+                        else if (isVisited) { bg = "#DF4428"; }
+                        else { bg = "#EAEAEA"; tcolor = "#000"; bradius = "50%"; }
+
+                        if (bg !== "#EAEAEA") bradius = "8px 8px 2px 2px";
                     } else {
-                        bg = "#cbd5e1"; // Light Gray (Unvisited)
+                        if (isCurrent) bg = "#1d4ed8";
+                        else if (isMarked) { bg = "#f59e0b"; if (isAns) showGreenDot = true; }
+                        else if (isAns) bg = "#16a34a";
+                        else if (isVisited) bg = "#38bdf8";
+                        else bg = "#cbd5e1";
                     }
                 }
 
-                let greenDotHtml = showGreenDot ? `<span style="position: absolute; bottom: 2px; right: 2px; width: 6px; height: 6px; background: #16a34a; border-radius: 50%; border: 1px solid #fff;"></span>` : '';
+                let greenDotColor = isRailway ? "#399500" : "#16a34a";
+                let greenDotHtml = showGreenDot ? `<span style="position: absolute; bottom: 2px; right: 2px; width: 6px; height: 6px; background: ${greenDotColor}; border-radius: 50%; border: 1px solid #fff;"></span>` : '';
 
-                html += `<div class="palette-cell" style="background: ${bg}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
+                html += `<div class="palette-cell" style="background: ${bg}; color: ${tcolor}; border-radius: ${bradius}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 localIdx++;
             });
             document.getElementById('paletteGrid').innerHTML = html;
@@ -909,14 +1053,33 @@
         function updateAnalysis() {
             let ansCount = 0;
             let notAnsCount = 0;
+            let markedCount = 0;
+            let ansMarkedCount = 0;
+            let notVisCount = 0;
+
             testData.questions.forEach((q, idx) => {
                 if ((q.section || "PART-A") === activeSection) {
-                    if (selectedOptions.hasOwnProperty(idx)) ansCount++;
-                    else notAnsCount++;
+                    let isAns = selectedOptions.hasOwnProperty(idx);
+                    let isMarked = markedReviews.has(idx);
+                    let isVisited = visitedQuestions.has(idx);
+
+                    if (isAns && isMarked) ansMarkedCount++;
+                    else if (isAns) ansCount++;
+                    else if (isMarked) markedCount++;
+                    else if (isVisited) notAnsCount++;
+                    else notVisCount++;
                 }
             });
             document.getElementById('statAnswered').innerText = ansCount;
             document.getElementById('statNotAnswered').innerText = notAnsCount;
+
+            if (document.body.classList.contains('railway-theme')) {
+                document.getElementById('rStatAns').innerText = ansCount;
+                document.getElementById('rStatNotAns').innerText = notAnsCount;
+                document.getElementById('rStatNotVis').innerText = notVisCount;
+                document.getElementById('rStatMark').innerText = markedCount;
+                document.getElementById('rStatAnsMark').innerHTML = `${ansMarkedCount}<span style="position:absolute; bottom:1px; right:1px; width:4px; height:4px; background:#399500; border-radius:50%;"></span>`;
+            }
         }
 
         function startTimer() {
@@ -941,6 +1104,9 @@
                     let m = Math.floor(displaySecs / 60);
                     let s = displaySecs % 60;
                     document.getElementById('timerDisplay').innerText = `${m < 10 ? '0':''}${m} : ${s < 10 ? '0':''}${s}`;
+                    if (document.getElementById('railwayTimerDisplay')) {
+                        document.getElementById('railwayTimerDisplay').innerText = `Time Left : ${m < 10 ? '0':''}${m}:${s < 10 ? '0':''}${s}`;
+                    }
 
                     if (overallTimeLeftSeconds <= 0) {
                         clearInterval(timerInterval);
@@ -995,4 +1161,4 @@
         }
     </script>
 </body>
-</html>
+</html>}}
