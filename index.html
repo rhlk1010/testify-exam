@@ -51,10 +51,22 @@
 
         body.railway-theme .palette-panel { padding: 8px; background: white; border-left: 1px solid #cbd5e1; }
         body.railway-theme .palette-grid { gap: 6px; }
-        body.railway-theme .palette-cell { border-radius: 8px 8px 2px 2px; width: 32px; height: 32px; font-size: 13px; }
+        body.railway-theme .palette-cell { width: 34px; height: 34px; font-size: 13px; display: inline-flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; position: relative; }
+
+        /* TCS iON Specific Palette Shapes for Web */
+        body.railway-theme .cell-answered { background: #399500 !important; color: white !important; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); border-radius: 0; }
+        body.railway-theme .cell-not-answered { background: #DF4428 !important; color: white !important; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 25% 100%, 0 75%); border-radius: 0; }
+        body.railway-theme .cell-marked { background: #5C3195 !important; color: white !important; border-radius: 50% !important; }
+        body.railway-theme .cell-not-visited { background: #EAEAEA !important; color: black !important; border-radius: 4px !important; border: 1px solid #cbd5e1; }
+        body.railway-theme .cell-active { border: 2px solid #000; box-sizing: border-box; }
 
         body.railway-theme .railway-status-box { font-size: 10px; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
-        body.railway-theme .railway-status-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: white; border-radius: 6px 6px 2px 2px; font-weight: bold; font-size: 11px; }
+        body.railway-theme .railway-status-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 11px; }
+
+        body.railway-theme .icon-answered { background: #399500; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); }
+        body.railway-theme .icon-not-answered { background: #DF4428; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 25% 100%, 0 75%); }
+        body.railway-theme .icon-marked { background: #5C3195; border-radius: 50%; }
+        body.railway-theme .icon-not-visited { background: #EAEAEA; color: black; border-radius: 4px; border: 1px solid #cbd5e1; }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background: #f8fafc; color: #1e293b; }
@@ -332,7 +344,7 @@
                 </div>
 
                 <div class="lang-bar" style="display: none;" id="railwayLangBar">
-                    <span id="railwayQuestionHeading" style="font-weight: bold; font-size: 14px;">Question No. 1</span>
+                    <div id="railwayMarksDisplay" style="font-size: 11px; color: #fff; font-weight: bold;"></div>
                     <div>
                         View in :
                         <select id="railwayLangSelect" class="lang-select-box" onchange="onLanguageChanged(this.value)">
@@ -342,8 +354,10 @@
                     </div>
                 </div>
 
-                <div class="q-box">
-                    <div id="railwayMarksDisplay" style="display: none; text-align: right; font-size: 11px; color: #475569; padding-bottom: 8px; border-bottom: 1px solid #cbd5e1; margin-bottom: 12px;"></div>
+                <div class="q-box" style="padding-top: 0;">
+                    <div style="background: #2493D3; color: white; padding: 6px 15px; margin: 0 -15px 15px -15px; font-weight: bold; font-size: 14px; display: none;" id="railwayQuestionHeadingBox">
+                        <span id="railwayQuestionHeading">Question No. 1</span>
+                    </div>
                     <div class="watermark" style="display:none;" id="railwayWatermark">
                         <!-- Repeated watermarks -->
                         <span class="watermark-text">Testifi</span><span class="watermark-text">Testifi</span><span class="watermark-text">Testifi</span>
@@ -360,16 +374,16 @@
             <div class="palette-panel">
                 <div id="railwayPaletteStats" style="display: none; margin-bottom: 12px;">
                     <div style="display: flex; justify-content: space-between;">
-                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#399500;" id="rStatAns">0</span> Answered</div>
-                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#DF4428;" id="rStatNotAns">0</span> Not Answered</div>
+                        <div class="railway-status-box"><span class="railway-status-icon icon-answered" id="rStatAns">0</span> Answered</div>
+                        <div class="railway-status-box"><span class="railway-status-icon icon-not-answered" id="rStatNotAns">0</span> Not Answered</div>
                     </div>
                     <div style="display: flex; justify-content: space-between;">
-                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#EAEAEA; color:#000; border-radius:50%;" id="rStatNotVis">0</span> Not Visited</div>
-                        <div class="railway-status-box"><span class="railway-status-icon" style="background:#5C3195;" id="rStatMark">0</span> Marked for Review</div>
+                        <div class="railway-status-box"><span class="railway-status-icon icon-not-visited" id="rStatNotVis">0</span> Not Visited</div>
+                        <div class="railway-status-box"><span class="railway-status-icon icon-marked" id="rStatMark">0</span> Marked for Review</div>
                     </div>
                     <div class="railway-status-box">
-                        <span class="railway-status-icon" style="background:#5C3195; position:relative;" id="rStatAnsMark">
-                            0<span style="position:absolute; bottom:1px; right:1px; width:4px; height:4px; background:#399500; border-radius:50%;"></span>
+                        <span class="railway-status-icon icon-marked" style="position:relative;" id="rStatAnsMark">
+                            0<span style="position:absolute; bottom:1px; right:1px; width:6px; height:6px; background:#399500; border-radius:50%; border: 1px solid white;"></span>
                         </span> Answered & Marked for Review (will also be evaluated)
                     </div>
                     <div style="background:#2493D3; color:white; padding:4px; font-size:11px; font-weight:bold; margin-top:8px;" id="railwayPaletteTitle">RRB NTPC</div>
@@ -397,10 +411,10 @@
             <div style="display: flex; gap: 8px;">
                 <button class="btn-outline" onclick="toggleReview()">Mark for Review & Next</button>
                 <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
-            </div>
-            <div style="display: flex; gap: 8px;">
                 <button class="btn-outline" onclick="previousQuestion()">Previous</button>
                 <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
+            </div>
+            <div style="display: flex; gap: 8px;">
                 <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8;">Submit</button>
             </div>
         </div>
@@ -823,12 +837,13 @@
                 let pMarks = testData.positiveMarks || 1.0;
                 let nMarks = testData.negativeMarks || 0.33;
                 document.getElementById('railwayQuestionHeading').innerText = `Question No. ${secLocalIdx + 1}`;
+                document.getElementById('railwayQuestionHeadingBox').style.display = 'block';
                 document.getElementById('railwayMarksDisplay').innerHTML = `Marks for correct answer: ${pMarks} | Negative Marks: ${nMarks}`;
                 document.getElementById('railwayMarksDisplay').style.display = 'block';
                 document.getElementById('questionHeading').parentElement.style.display = 'none';
             } else {
                 document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1} of ${sectionQuestions.length} (${activeSection})`;
-                document.getElementById('railwayMarksDisplay').style.display = 'none';
+                document.getElementById('railwayQuestionHeadingBox').style.display = 'none';
                 document.getElementById('questionHeading').parentElement.style.display = 'flex';
             }
 
@@ -1030,24 +1045,23 @@
                 let bg = "#cbd5e1"; // Default Light Gray (Unvisited)
                 let showGreenDot = false;
 
-                let tcolor = "#fff";
-                let bradius = "4px";
                 let isRailway = document.body.classList.contains('railway-theme');
+                let cellClass = "";
 
                 if (isReviewMode) {
-                    if (isAns && selectedOptions[idx] === q.correctOptionIndex) bg = "#16a34a"; // Green
-                    else if (isAns && selectedOptions[idx] !== q.correctOptionIndex) bg = "#dc2626"; // Red
-                    else bg = "#94a3b8"; // Gray
+                    if (isAns && selectedOptions[idx] === q.correctOptionIndex) cellClass = "cell-answered";
+                    else if (isAns && selectedOptions[idx] !== q.correctOptionIndex) cellClass = "cell-not-answered";
+                    else cellClass = "cell-not-visited";
                 } else {
                     if (isRailway) {
-                        if (isCurrent && !isAns && !isMarked && !isVisited) { bg = "#DF4428"; } // Current not visited/answered -> treated as not answered by TCS iON until moved
-                        else if (isAns && isMarked) { bg = "#5C3195"; showGreenDot = true; }
-                        else if (isAns) { bg = "#399500"; }
-                        else if (isMarked) { bg = "#5C3195"; }
-                        else if (isVisited) { bg = "#DF4428"; }
-                        else { bg = "#EAEAEA"; tcolor = "#000"; bradius = "50%"; }
+                        if (isCurrent && !isAns && !isMarked && !isVisited) { cellClass = "cell-not-answered"; }
+                        else if (isAns && isMarked) { cellClass = "cell-marked"; showGreenDot = true; }
+                        else if (isAns) { cellClass = "cell-answered"; }
+                        else if (isMarked) { cellClass = "cell-marked"; }
+                        else if (isVisited) { cellClass = "cell-not-answered"; }
+                        else { cellClass = "cell-not-visited"; }
 
-                        if (bg !== "#EAEAEA") bradius = "8px 8px 2px 2px";
+                        if (isCurrent) cellClass += " cell-active";
                     } else {
                         if (isCurrent) bg = "#1d4ed8";
                         else if (isMarked) { bg = "#f59e0b"; if (isAns) showGreenDot = true; }
@@ -1058,9 +1072,13 @@
                 }
 
                 let greenDotColor = isRailway ? "#399500" : "#16a34a";
-                let greenDotHtml = showGreenDot ? `<span style="position: absolute; bottom: 2px; right: 2px; width: 6px; height: 6px; background: ${greenDotColor}; border-radius: 50%; border: 1px solid #fff;"></span>` : '';
+                let greenDotHtml = showGreenDot ? `<span style="position: absolute; bottom: 0px; right: 0px; width: 8px; height: 8px; background: ${greenDotColor}; border-radius: 50%; border: 1px solid #fff;"></span>` : '';
 
-                html += `<div class="palette-cell" style="background: ${bg}; color: ${tcolor}; border-radius: ${bradius}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
+                if (isRailway) {
+                    html += `<div class="palette-cell ${cellClass}" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
+                } else {
+                    html += `<div class="palette-cell" style="background: ${bg}; color: ${tcolor}; border-radius: ${bradius}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
+                }
                 localIdx++;
             });
             document.getElementById('paletteGrid').innerHTML = html;
