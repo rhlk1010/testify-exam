@@ -699,10 +699,11 @@
             // Smart Translation between English & Hindi
             let isHindiSelected = currentSelectedLanguage.toUpperCase() === "HINDI";
             let qText = (isHindiSelected && q.questionTextHindi && q.questionTextHindi.trim()) ? q.questionTextHindi : q.questionText;
-            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.size) ? q.optionsHindi : q.options;
+            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.length) ? q.optionsHindi : q.options;
 
             document.getElementById('questionText').innerText = qText;
 
+            // Render Figure / Graph / Chart / Table if present
             // Render Figures for Question (Supports Multiple Figures)
             let figContainer = document.getElementById('figureContainer');
             let qFigs = (q.questionFigures && q.questionFigures.length > 0) ? q.questionFigures : (q.figureDescription ? [q.figureDescription] : []);
@@ -736,7 +737,14 @@
                 }
 
                 let optFigHtml = '';
-                let optFigs = (q.optionFigures && q.optionFigures[oIdx]) ? q.optionFigures[oIdx] : [];
+                let optFigs = [];
+                if (q.optionFigures) {
+                    if (Array.isArray(q.optionFigures)) {
+                        optFigs = q.optionFigures[oIdx] || [];
+                    } else if (typeof q.optionFigures === 'object') {
+                        optFigs = q.optionFigures[oIdx] || q.optionFigures['' + oIdx] || q.optionFigures['opt' + oIdx] || [];
+                    }
+                }
                 optFigs.forEach(figData => {
                     let cleanData = figData.trim();
                     let imgSrc = cleanData.startsWith('data:image') ? cleanData : ('data:image/png;base64,' + cleanData);
