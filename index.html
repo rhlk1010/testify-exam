@@ -7,6 +7,7 @@
     <!-- Firebase SDK Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 
     <!-- KaTeX Math Equation Renderer -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -337,7 +338,14 @@
     </div>
 
     <script>
-        const firebaseConfig = { projectId: "testify-app-217d7" };
+        const firebaseConfig = {
+            apiKey: "AIzaSyCxJZ5fexhe4am6J7Fs3Iqp6kB4dMXTouE",
+            authDomain: "testify-app-217d7.firebaseapp.com",
+            projectId: "testify-app-217d7",
+            storageBucket: "testify-app-217d7.firebasestorage.app",
+            messagingSenderId: "752996055539",
+            appId: "1:752996055539:web:ea3f64f08f5c4405b43a86"
+        };
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
         const db = firebase.firestore();
 
@@ -371,9 +379,19 @@
             let uid = document.getElementById('loginId').value.trim();
             if(!uid) { alert("Please enter User ID"); return; }
 
+            // Ensure anonymous auth with Firebase before querying Firestore
+            try {
+                if (firebase.auth && !firebase.auth().currentUser) {
+                    await firebase.auth().signInAnonymously();
+                }
+            } catch (authErr) {
+                console.log("Firebase anonymous auth warning:", authErr);
+            }
+
             // 1. First check short URL parameter ?id=test_xxx
             const urlParams = new URLSearchParams(window.location.search);
             const testId = urlParams.get('id');
+            let loaded = false;
 
             if (testId) {
                 try {
@@ -383,13 +401,34 @@
                         if (testData.durationMinutes) {
                             overallTimeLeftSeconds = testData.durationMinutes * 60;
                         }
-                    } else {
-                        alert("Error: Test ID not found on cloud database.");
-                        return;
+                        loaded = true;
                     }
                 } catch (e) {
                     console.log("Cloud fetch error", e);
-                    alert("Firestore permission error. Please allow read access in Firebase console.");
+                }
+
+                if (!loaded) {
+                    // Fallback to URL Hash data (#data=...) if available
+                    const hash = window.location.hash;
+                    if (hash && hash.startsWith('#data=')) {
+                        try {
+                            const base64Str = hash.substring(6);
+                            const jsonStr = decodeURIComponent(atob(base64Str.replace(/-/g, '+').replace(/_/g, '/')).split('').map(function(c) {
+                                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                            }).join(''));
+                            testData = JSON.parse(jsonStr);
+                            if (testData.durationMinutes) {
+                                overallTimeLeftSeconds = testData.durationMinutes * 60;
+                            }
+                            loaded = true;
+                        } catch (e) {
+                            console.log("Decoding error", e);
+                        }
+                    }
+                }
+
+                if (!loaded) {
+                    alert("Error: Test ID not found on cloud database. Please verify the test link.");
                     return;
                 }
             } else {
@@ -660,23 +699,27 @@
             // Smart Translation between English & Hindi
             let isHindiSelected = currentSelectedLanguage.toUpperCase() === "HINDI";
             let qText = (isHindiSelected && q.questionTextHindi && q.questionTextHindi.trim()) ? q.questionTextHindi : q.questionText;
-            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.length) ? q.optionsHindi : q.options;
+            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.size) ? q.optionsHindi : q.options;
 
             document.getElementById('questionText').innerText = qText;
 
-            // Render Figure / Graph / Chart / Table if present
+            // Render Figures for Question (Supports Multiple Figures)
             let figContainer = document.getElementById('figureContainer');
-            if (q.figureDescription && q.figureDescription.trim() !== '') {
-                let figData = q.figureDescription.trim();
-                let figHtml = '';
-                if (figData.startsWith('data:image')) {
-                    figHtml = `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;"><img src="${figData}" style="max-width: 100%; max-height: 380px; height: auto; border-radius: 6px; display: inline-block; vertical-align: top;" /></div>`;
-                } else if (figData.startsWith('<svg') || figData.startsWith('<table')) {
-                    figHtml = `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; overflow-x: auto;">${figData}</div>`;
-                } else {
-                    figHtml = `<div style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 500; color: #1e293b;">${figData}</div>`;
-                }
-                figContainer.innerHTML = figHtml;
+            let qFigs = (q.questionFigures && q.questionFigures.length > 0) ? q.questionFigures : (q.figureDescription ? [q.figureDescription] : []);
+            if (qFigs.length > 0) {
+                let fullFigHtml = '';
+                qFigs.forEach(figData => {
+                    let cleanData = figData.trim();
+                    if (cleanData.startsWith('data:image') || (cleanData.length > 100 && !cleanData.startsWith('<') && !cleanData.startsWith('http'))) {
+                        let imgSrc = cleanData.startsWith('data:image') ? cleanData : ('data:image/png;base64,' + cleanData);
+                        fullFigHtml += `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px;"><img src="${imgSrc}" style="max-width: 100%; max-height: 380px; height: auto; border-radius: 6px; display: inline-block; vertical-align: top;" /></div>`;
+                    } else if (cleanData.includes('<svg') || cleanData.includes('<table')) {
+                        fullFigHtml += `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px; overflow-x: auto;">${cleanData}</div>`;
+                    } else {
+                        fullFigHtml += `<div style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px; font-size: 13px; font-weight: 500; color: #1e293b;">${cleanData}</div>`;
+                    }
+                });
+                figContainer.innerHTML = fullFigHtml;
                 figContainer.style.display = 'block';
             } else {
                 figContainer.innerHTML = '';
@@ -692,20 +735,40 @@
                     else if (isSel && oIdx !== q.correctOptionIndex) bgClass = 'style="background:#fee2e2; border-color:#ef4444;"';
                 }
 
+                let optFigHtml = '';
+                let optFigs = (q.optionFigures && q.optionFigures[oIdx]) ? q.optionFigures[oIdx] : [];
+                optFigs.forEach(figData => {
+                    let cleanData = figData.trim();
+                    let imgSrc = cleanData.startsWith('data:image') ? cleanData : ('data:image/png;base64,' + cleanData);
+                    optFigHtml += `<div style="margin-top:6px; text-align:center;"><img src="${imgSrc}" style="max-width:100%; max-height:220px; border-radius:6px;" /></div>`;
+                });
+
                 html += `
                     <div class="option-row ${isSel && !isReviewMode ? 'selected' : ''}" ${bgClass} onclick="selectOption(${oIdx})">
                         <input type="radio" name="optGroup" ${isSel ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>
-                        <span>(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+                        <div style="flex:1;">
+                            <span>(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+                            ${optFigHtml}
+                        </div>
                     </div>
                 `;
             });
 
             let expText = (isHindiSelected && q.explanationHindi && q.explanationHindi.trim()) ? q.explanationHindi : q.explanation;
-            if (isReviewMode && expText) {
+            let expFigs = q.explanationFigures || [];
+            if (isReviewMode && (expText || expFigs.length > 0)) {
+                let expFigHtml = '';
+                expFigs.forEach(figData => {
+                    let cleanData = figData.trim();
+                    let imgSrc = cleanData.startsWith('data:image') ? cleanData : ('data:image/png;base64,' + cleanData);
+                    expFigHtml += `<div style="margin-top:8px; text-align:center;"><img src="${imgSrc}" style="max-width:100%; max-height:260px; border-radius:6px;" /></div>`;
+                });
+
                 html += `
                     <div style="margin-top: 20px; padding: 15px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px;">
                         <strong style="color: #166534; font-size: 13px;">Explanation / हल:</strong>
-                        <p style="color: #14532d; font-size: 14px; margin-top: 6px; line-height: 20px;">${expText}</p>
+                        ${expText ? `<p style="color: #14532d; font-size: 14px; margin-top: 6px; line-height: 20px;">${expText}</p>` : ''}
+                        ${expFigHtml}
                     </div>
                 `;
             }
