@@ -412,15 +412,13 @@
         </div>
 
         <div class="railway-bottom-bar" style="display: none; align-items: center;">
-            <div style="display: flex; gap: 8px; align-items: center;">
+            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin-right: 8px;">
                 <button class="btn-outline" onclick="toggleReview()">Mark for Review & Next</button>
                 <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-left: auto; margin-right: 15px;">
                 <button class="btn-outline" onclick="previousQuestion()">Previous</button>
                 <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
             </div>
-            <div>
+            <div style="margin-left: auto;">
                 <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8; margin-left: 0;">Submit</button>
             </div>
         </div>
@@ -807,16 +805,19 @@
                 : ["ENGLISH", "HINDI"];
 
             let langSelect = document.getElementById('langSelectDropdown');
+            let railwayLangSelect = document.getElementById('railwayLangSelect');
             let html = "";
             allowedLangs.forEach(lang => {
                 let sel = (lang.toUpperCase() === currentSelectedLanguage.toUpperCase()) ? "selected" : "";
                 html += `<option value="${lang}" ${sel}>${lang}</option>`;
             });
-            langSelect.innerHTML = html;
+            if(langSelect) langSelect.innerHTML = html;
+            if(railwayLangSelect) railwayLangSelect.innerHTML = html;
 
             if (!allowedLangs.map(l => l.toUpperCase()).includes(currentSelectedLanguage.toUpperCase())) {
                 currentSelectedLanguage = allowedLangs[0];
-                langSelect.value = currentSelectedLanguage;
+                if(langSelect) langSelect.value = currentSelectedLanguage;
+                if(railwayLangSelect) railwayLangSelect.value = currentSelectedLanguage;
             }
         }
 
