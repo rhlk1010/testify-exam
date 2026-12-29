@@ -411,15 +411,18 @@
             </div>
         </div>
 
-        <div class="railway-bottom-bar" style="display: none; align-items: center;">
-            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin-right: 8px;">
+        <div class="railway-bottom-bar" style="display: none; align-items: center; width: 100%; box-sizing: border-box; padding: 10px 15px;">
+            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-start;">
                 <button class="btn-outline" onclick="toggleReview()">Mark for Review & Next</button>
                 <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
+            </div>
+            <div style="flex-grow: 1;"></div>
+            <div style="display: flex; gap: 8px; align-items: center; padding-right: 15px;">
                 <button class="btn-outline" onclick="previousQuestion()">Previous</button>
                 <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
             </div>
-            <div style="margin-left: auto;">
-                <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8; margin-left: 0;">Submit</button>
+            <div style="width: 250px; display: flex; justify-content: center; align-items: center; background: #e0f2fe; margin: -10px -15px; padding: 10px 15px;">
+                <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8;">Submit</button>
             </div>
         </div>
 
