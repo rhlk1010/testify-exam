@@ -876,10 +876,11 @@
                 document.getElementById('questionHeading').parentElement.style.display = 'flex';
             }
 
-            // Smart Translation between English & Hindi
-            let isHindiSelected = currentSelectedLanguage.toUpperCase() === "HINDI";
-            let qText = (isHindiSelected && q.questionTextHindi && q.questionTextHindi.trim()) ? q.questionTextHindi : q.questionText;
-            let optsList = (isHindiSelected && q.optionsHindi && q.optionsHindi.length === q.options.length) ? q.optionsHindi : q.options;
+            // Multi-language translation support
+            let langKey = currentSelectedLanguage.toUpperCase();
+            let trans = q.translations && q.translations[langKey];
+            let qText = (trans && trans.questionText && trans.questionText.trim()) ? trans.questionText : ((langKey === 'HINDI' && q.questionTextHindi && q.questionTextHindi.trim()) ? q.questionTextHindi : q.questionText);
+            let optsList = (trans && trans.options && trans.options.length > 0) ? trans.options : ((langKey === 'HINDI' && q.optionsHindi && q.optionsHindi.length === q.options.length) ? q.optionsHindi : q.options);
 
             document.getElementById('questionText').innerText = qText;
 
@@ -949,7 +950,7 @@
                 `;
             });
 
-            let expText = (isHindiSelected && q.explanationHindi && q.explanationHindi.trim()) ? q.explanationHindi : q.explanation;
+            let expText = (trans && trans.explanation && trans.explanation.trim()) ? trans.explanation : ((langKey === 'HINDI' && q.explanationHindi && q.explanationHindi.trim()) ? q.explanationHindi : q.explanation);
             let expFigs = q.explanationFigures || [];
             if (isReviewMode && (expText || expFigs.length > 0)) {
                 let expFigHtml = '';
