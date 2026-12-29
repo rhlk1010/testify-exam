@@ -54,8 +54,8 @@
         body.railway-theme .palette-cell { width: 34px; height: 34px; font-size: 13px; display: inline-flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; position: relative; }
 
         /* TCS iON Specific Palette Shapes for Web */
-        body.railway-theme .cell-answered { background: #399500 !important; color: white !important; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); border-radius: 0; }
-        body.railway-theme .cell-not-answered { background: #DF4428 !important; color: white !important; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 25% 100%, 0 75%); border-radius: 0; }
+        body.railway-theme .cell-answered { background: #399500 !important; color: white !important; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); border-radius: 0 !important; }
+        body.railway-theme .cell-not-answered { background: #DF4428 !important; color: white !important; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 25% 100%, 0 75%); border-radius: 0 !important; }
         body.railway-theme .cell-marked { background: #5C3195 !important; color: white !important; border-radius: 50% !important; }
         body.railway-theme .cell-not-visited { background: #EAEAEA !important; color: black !important; border-radius: 4px !important; border: 1px solid #cbd5e1; }
         body.railway-theme .cell-ans-marked { background: #5C3195 !important; color: white !important; border-radius: 50% !important; }
@@ -64,8 +64,8 @@
         body.railway-theme .railway-status-box { font-size: 10px; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
         body.railway-theme .railway-status-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 11px; }
 
-        body.railway-theme .icon-answered { background: #399500; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); }
-        body.railway-theme .icon-not-answered { background: #DF4428; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 25% 100%, 0 75%); }
+        body.railway-theme .icon-answered { background: #399500; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); border-radius: 0 !important; }
+        body.railway-theme .icon-not-answered { background: #DF4428; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 25% 100%, 0 75%); border-radius: 0 !important; }
         body.railway-theme .icon-marked { background: #5C3195; border-radius: 50%; }
         body.railway-theme .icon-not-visited { background: #EAEAEA; color: black; border-radius: 4px; border: 1px solid #cbd5e1; }
         body.railway-theme .icon-ans-marked { background: #5C3195; border-radius: 50%; position: relative; }
@@ -345,9 +345,8 @@
                     </div>
                 </div>
 
-                <div class="lang-bar" style="display: none;" id="railwayLangBar">
-                    <div id="railwayMarksDisplay" style="font-size: 11px; color: #fff; font-weight: bold;"></div>
-                    <div>
+                <div class="lang-bar" style="display: none; justify-content: flex-end;" id="railwayLangBar">
+                    <div style="display: flex; align-items: center; gap: 8px;">
                         View in :
                         <select id="railwayLangSelect" class="lang-select-box" onchange="onLanguageChanged(this.value)">
                             <option value="ENGLISH">ENGLISH</option>
@@ -357,7 +356,8 @@
                 </div>
 
                 <div class="q-box" style="padding-top: 0;">
-                    <div style="background: #2493D3; color: white; padding: 6px 15px; margin: 0 -15px 15px -15px; font-weight: bold; font-size: 14px; display: none;" id="railwayQuestionHeadingBox">
+                    <div id="railwayMarksDisplay" style="display: none; text-align: right; font-size: 11px; color: #475569; padding-bottom: 8px; border-bottom: 1px solid #cbd5e1; margin-bottom: 12px; padding-top: 8px;"></div>
+                    <div style="display: none; font-size: 14px; font-weight: bold; margin-bottom: 12px;" id="railwayQuestionHeadingBox">
                         <span id="railwayQuestionHeading">Question No. 1</span>
                     </div>
                     <div class="watermark" style="display:none;" id="railwayWatermark">
@@ -409,15 +409,17 @@
             </div>
         </div>
 
-        <div class="railway-bottom-bar" style="display: none;">
-            <div style="display: flex; gap: 8px;">
+        <div class="railway-bottom-bar" style="display: none; align-items: center;">
+            <div style="display: flex; gap: 8px; align-items: center;">
                 <button class="btn-outline" onclick="toggleReview()">Mark for Review & Next</button>
                 <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin-left: 20px;">
                 <button class="btn-outline" onclick="previousQuestion()">Previous</button>
                 <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
             </div>
-            <div style="display: flex; gap: 8px;">
-                <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8;">Submit</button>
+            <div style="margin-left: auto;">
+                <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8; margin-left: 0;">Submit</button>
             </div>
         </div>
 
@@ -839,12 +841,13 @@
                 let pMarks = testData.positiveMarks || 1.0;
                 let nMarks = testData.negativeMarks || 0.33;
                 document.getElementById('railwayQuestionHeading').innerText = `Question No. ${secLocalIdx + 1}`;
+                document.getElementById('railwayQuestionHeadingBox').style.display = 'block';
                 document.getElementById('railwayMarksDisplay').innerHTML = `Marks for correct answer: ${pMarks} | Negative Marks: ${nMarks}`;
                 document.getElementById('railwayMarksDisplay').style.display = 'block';
                 document.getElementById('questionHeading').parentElement.style.display = 'none';
             } else {
                 document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1} of ${sectionQuestions.length} (${activeSection})`;
-                document.getElementById('railwayMarksDisplay').style.display = 'none';
+                document.getElementById('railwayQuestionHeadingBox').style.display = 'none';
                 document.getElementById('questionHeading').parentElement.style.display = 'flex';
             }
 
@@ -904,7 +907,9 @@
                 });
 
                 let isSelected = selectedOptions[currentIndex] === oIdx;
-                let radioHtml = isRailway 
+                let isRailway = document.body.classList.contains('railway-theme');
+
+                let radioHtml = isRailway
                     ? `<div style="width:16px; height:16px; border-radius:50%; border:1px solid ${isSelected ? '#2493D3' : '#cbd5e1'}; display:flex; align-items:center; justify-content:center; margin-right:12px; background:${isSelected ? '#2493D3' : 'transparent'};"><div style="width:6px; height:6px; border-radius:50%; background:white; display:${isSelected ? 'block' : 'none'};"></div></div>`
                     : `<input type="radio" name="optGroup" ${isSelected ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>`;
 
@@ -1053,13 +1058,13 @@
                     else cellClass = "cell-not-visited";
                 } else {
                     if (isRailway) {
-                        if (isCurrent && !isAns && !isMarked && !isVisited) { cellClass = "cell-not-answered"; } 
+                        if (isCurrent && !isAns && !isMarked && !isVisited) { cellClass = "cell-not-answered"; }
                         else if (isAns && isMarked) { cellClass = "cell-ans-marked"; showGreenDot = true; }
                         else if (isAns) { cellClass = "cell-answered"; }
                         else if (isMarked) { cellClass = "cell-marked"; }
                         else if (isVisited) { cellClass = "cell-not-answered"; }
                         else { cellClass = "cell-not-visited"; }
-                        
+
                         if (isCurrent) cellClass += " cell-active";
                     } else {
                         if (isCurrent) bg = "#1d4ed8";
@@ -1194,4 +1199,4 @@
         }
     </script>
 </body>
-</html>}}
+</html>
