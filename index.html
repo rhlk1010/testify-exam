@@ -35,7 +35,7 @@
 
         body.railway-theme #toolbarActions { display: none; }
         body.railway-theme .q-title { background: white; padding: 6px 10px; border-bottom: 1px solid #cbd5e1; margin-bottom: 0; }
-        body.railway-theme .lang-bar { background: #2493D3; padding: 4px 10px; text-align: right; color: white; font-size: 11px; display: flex !important; justify-content: flex-end; align-items: center; }
+        body.railway-theme .lang-bar { background: #2493D3; padding: 4px 10px; text-align: right; color: white; font-size: 11px; display: flex !important; justify-content: space-between; align-items: center; }
         body.railway-theme .lang-select-box { border-radius: 2px; padding: 2px 4px; font-size: 11px; }
 
         body.railway-theme .q-box { border: none; padding: 15px; position: relative; overflow: hidden; }
@@ -345,8 +345,8 @@
                     </div>
                 </div>
 
-                <div class="lang-bar" style="display: none; justify-content: flex-end;" id="railwayLangBar">
-                    <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="lang-bar" style="display: none;" id="railwayLangBar">
+                    <div style="margin-left: auto;">
                         View in :
                         <select id="railwayLangSelect" class="lang-select-box" onchange="onLanguageChanged(this.value)">
                             <option value="ENGLISH">ENGLISH</option>
@@ -356,9 +356,9 @@
                 </div>
 
                 <div class="q-box" style="padding-top: 0;">
-                    <div id="railwayMarksDisplay" style="display: none; text-align: right; font-size: 11px; color: #475569; padding-bottom: 8px; border-bottom: 1px solid #cbd5e1; margin-bottom: 12px; padding-top: 8px;"></div>
-                    <div style="display: none; font-size: 14px; font-weight: bold; margin-bottom: 12px;" id="railwayQuestionHeadingBox">
-                        <span id="railwayQuestionHeading">Question No. 1</span>
+                    <div style="display: none; justify-content: space-between; align-items: center; padding: 10px 15px; margin: 0 -15px 15px -15px; border-bottom: 1px solid #cbd5e1;" id="railwayQuestionHeadingBox">
+                        <span id="railwayQuestionHeading" style="font-weight: bold; font-size: 15px; color: black;">Question No. 1</span>
+                        <div id="railwayMarksDisplay" style="font-size: 11px; color: #475569; font-weight: bold;"></div>
                     </div>
                     <div class="watermark" style="display:none;" id="railwayWatermark">
                         <!-- Repeated watermarks -->
@@ -374,30 +374,32 @@
             </div>
 
             <div class="palette-panel">
-                <div id="railwayPaletteStats" style="display: none; margin-bottom: 12px;">
-                    <div style="display: flex; justify-content: space-between;">
-                        <div class="railway-status-box"><span class="railway-status-icon icon-answered" id="rStatAns">0</span> Answered</div>
-                        <div class="railway-status-box"><span class="railway-status-icon icon-not-answered" id="rStatNotAns">0</span> Not Answered</div>
+                <div style="flex: 1; overflow-y: auto;">
+                    <div id="railwayPaletteStats" style="display: none; margin-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <div class="railway-status-box"><span class="railway-status-icon icon-answered" id="rStatAns">0</span> Answered</div>
+                            <div class="railway-status-box"><span class="railway-status-icon icon-not-answered" id="rStatNotAns">0</span> Not Answered</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <div class="railway-status-box"><span class="railway-status-icon icon-not-visited" id="rStatNotVis">0</span> Not Visited</div>
+                            <div class="railway-status-box"><span class="railway-status-icon icon-marked" id="rStatMark">0</span> Marked for Review</div>
+                        </div>
+                        <div class="railway-status-box">
+                            <span class="railway-status-icon icon-ans-marked" id="rStatAnsMark">
+                                0<span style="position:absolute; bottom:1px; right:1px; width:6px; height:6px; background:#399500; border-radius:50%; border: 1px solid white;"></span>
+                            </span> Answered & Marked for Review (will also be evaluated)
+                        </div>
+                        <div style="background:#2493D3; color:white; padding:4px; font-size:11px; font-weight:bold; margin-top:8px;" id="railwayPaletteTitle">RRB NTPC</div>
+                        <div style="background:#E2E8F0; color:black; padding:4px; font-size:10px; font-weight:bold; margin-bottom: 8px;">Choose a Question</div>
                     </div>
-                    <div style="display: flex; justify-content: space-between;">
-                        <div class="railway-status-box"><span class="railway-status-icon icon-not-visited" id="rStatNotVis">0</span> Not Visited</div>
-                        <div class="railway-status-box"><span class="railway-status-icon icon-marked" id="rStatMark">0</span> Marked for Review</div>
+
+                    <div>
+                        <h4 id="sscPaletteTitle" style="font-size: 13px; font-weight: bold; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 10px;">Question Palette</h4>
+                        <div class="palette-grid" id="paletteGrid"></div>
                     </div>
-                    <div class="railway-status-box">
-                        <span class="railway-status-icon icon-ans-marked" id="rStatAnsMark">
-                            0<span style="position:absolute; bottom:1px; right:1px; width:6px; height:6px; background:#399500; border-radius:50%; border: 1px solid white;"></span>
-                        </span> Answered & Marked for Review (will also be evaluated)
-                    </div>
-                    <div style="background:#2493D3; color:white; padding:4px; font-size:11px; font-weight:bold; margin-top:8px;" id="railwayPaletteTitle">RRB NTPC</div>
-                    <div style="background:#E2E8F0; color:black; padding:4px; font-size:10px; font-weight:bold; margin-bottom: 8px;">Choose a Question</div>
                 </div>
 
-                <div>
-                    <h4 id="sscPaletteTitle" style="font-size: 13px; font-weight: bold; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 10px;">Question Palette</h4>
-                    <div class="palette-grid" id="paletteGrid"></div>
-                </div>
-
-                <div style="border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; overflow: hidden;">
+                <div style="border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; overflow: hidden; margin-top: 15px;">
                     <div id="analysisTitle" style="background: #e2e8f0; padding: 6px 10px; font-size: 12px; font-weight: bold;">PART-A Analysis</div>
                     <div style="padding: 8px 10px; display: flex; justify-content: space-between; font-size: 12px; border-bottom: 1px solid #e2e8f0;">
                         <span>Answered</span><strong id="statAnswered" style="background: #facc15; padding: 0 6px;">0</strong>
@@ -414,11 +416,11 @@
                 <button class="btn-outline" onclick="toggleReview()">Mark for Review & Next</button>
                 <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
             </div>
-            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin-left: 20px;">
+            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-left: auto; margin-right: 15px;">
                 <button class="btn-outline" onclick="previousQuestion()">Previous</button>
                 <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
             </div>
-            <div style="margin-left: auto;">
+            <div>
                 <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8; margin-left: 0;">Submit</button>
             </div>
         </div>
@@ -841,7 +843,7 @@
                 let pMarks = testData.positiveMarks || 1.0;
                 let nMarks = testData.negativeMarks || 0.33;
                 document.getElementById('railwayQuestionHeading').innerText = `Question No. ${secLocalIdx + 1}`;
-                document.getElementById('railwayQuestionHeadingBox').style.display = 'block';
+                document.getElementById('railwayQuestionHeadingBox').style.display = 'flex';
                 document.getElementById('railwayMarksDisplay').innerHTML = `Marks for correct answer: ${pMarks} | Negative Marks: ${nMarks}`;
                 document.getElementById('railwayMarksDisplay').style.display = 'block';
                 document.getElementById('questionHeading').parentElement.style.display = 'none';
@@ -907,6 +909,8 @@
                 });
 
                 let isSelected = selectedOptions[currentIndex] === oIdx;
+                let isRailway = document.body.classList.contains('railway-theme');
+
                 let radioHtml = isRailway
                     ? `<div style="width:16px; height:16px; border-radius:50%; border:1px solid ${isSelected ? '#2493D3' : '#cbd5e1'}; display:flex; align-items:center; justify-content:center; margin-right:12px; background:${isSelected ? '#2493D3' : 'transparent'};"><div style="width:6px; height:6px; border-radius:50%; background:white; display:${isSelected ? 'block' : 'none'};"></div></div>`
                     : `<input type="radio" name="optGroup" ${isSelected ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>`;
@@ -1047,8 +1051,8 @@
                 let bg = "#cbd5e1"; // Default Light Gray (Unvisited)
                 let showGreenDot = false;
 
-                let cellClass = "";
                 let isRailway = document.body.classList.contains('railway-theme');
+                let cellClass = "";
 
                 if (isReviewMode) {
                     if (isAns && selectedOptions[idx] === q.correctOptionIndex) cellClass = "cell-answered";
@@ -1079,8 +1083,6 @@
                 if (isRailway) {
                     html += `<div class="palette-cell ${cellClass}" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 } else {
-                    let tcolor = "#fff"; let bradius = "4px";
-                    if (bg === "#cbd5e1") tcolor = "#000";
                     html += `<div class="palette-cell" style="background: ${bg}; color: ${tcolor}; border-radius: ${bradius}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 }
                 localIdx++;
