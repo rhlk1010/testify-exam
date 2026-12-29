@@ -285,14 +285,19 @@
 
             <!-- Header Actions: Pause, Fullscreen, Timer, Photos -->
             <div class="header-actions">
-                <button class="btn-header-icon" onclick="pauseTest()">
-                    <span>⏸</span>
+                <button class="btn-header-icon" onclick="pauseTest()" style="background: transparent; color: white;">
+                    <span style="color: #facc15;">⏸</span>
                     <span>Pause</span>
                 </button>
-                <button class="btn-header-icon" onclick="toggleFullscreen()">
+                <button class="btn-header-icon" onclick="toggleFullscreen()" style="background: transparent; color: white;">
                     <span>⛶</span>
                     <span>Fullscreen</span>
                 </button>
+
+                <!-- Main Header Timer (Moved up) -->
+                <div class="timer-box" style="background: transparent; font-size: 16px; margin: 0 10px;">
+                    <span id="headerMainTimer" style="font-weight: bold; font-family: monospace;">30:00</span>
+                </div>
 
                 <div class="timer-box">
                     <div class="timer-title" id="timerTitleLabel">Time Left</div>
@@ -609,12 +614,13 @@
                 document.body.classList.add('railway-theme');
                 document.querySelector('.railway-secondary-header').style.display = 'flex';
                 document.querySelector('.railway-bottom-bar').style.display = 'flex';
-                document.getElementById('railwayLangBar').style.display = 'block';
-                document.getElementById('railwayWatermark').style.display = 'block';
+                document.getElementById('railwayLangBar').style.display = 'flex';
+                document.getElementById('railwayWatermark').style.display = 'flex';
                 document.getElementById('railwayPaletteStats').style.display = 'block';
                 document.getElementById('railwayPaletteTitle').innerText = testData.title || "Railway Test";
 
-                document.getElementById('toolbarLinks').style.display = 'none';
+                // In railway, we show the toolbarLinks because we injected the sections there
+                document.getElementById('toolbarLinks').style.display = 'flex';
                 document.getElementById('analysisTitle').parentElement.style.display = 'none';
                 document.getElementById('sscLangBox').style.display = 'none';
                 document.getElementById('sscPaletteTitle').style.display = 'none';
@@ -725,14 +731,27 @@
         }
 
         function renderToolbarSections() {
-            let html = '<span style="color: #dc2626; cursor: pointer;">SYMBOLS</span><span style="color: #dc2626; cursor: pointer; margin-left: 12px;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span><div style="width: 12px;"></div>';
-            sections.forEach(sec => {
-                let isCompleted = completedSections.has(sec);
-                let bg = sec === activeSection ? "#16a34a" : (isCompleted ? "#94a3b8" : "#e2e8f0");
-                let col = (sec === activeSection || isCompleted) ? "#fff" : "#475569";
-                let label = isCompleted ? `${sec} ✓` : sec;
-                html += `<span style="background: ${bg}; color: ${col}; padding: 4px 10px; border-radius: 4px; cursor: pointer; margin-right: 6px; font-weight: bold;" onclick="jumpToSection('${sec}')">${label}</span>`;
-            });
+            let isRailway = document.body.classList.contains('railway-theme');
+            let html = '';
+
+            if (isRailway) {
+                sections.forEach(sec => {
+                    let isCompleted = completedSections.has(sec);
+                    let bg = sec === activeSection ? "#2493D3" : (isCompleted ? "#94a3b8" : "#157BB7");
+                    let col = "#fff";
+                    let label = isCompleted ? `${sec} ✓` : sec;
+                    html += `<span class="tag-part" style="background: ${bg}; color: ${col}; font-size: 11px;" onclick="jumpToSection('${sec}')">${label}</span>`;
+                });
+            } else {
+                html = '<span style="color: #dc2626; cursor: pointer;">SYMBOLS</span><span style="color: #dc2626; cursor: pointer; margin-left: 12px;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span><div style="width: 12px;"></div>';
+                sections.forEach(sec => {
+                    let isCompleted = completedSections.has(sec);
+                    let bg = sec === activeSection ? "#16a34a" : (isCompleted ? "#94a3b8" : "#e2e8f0");
+                    let col = (sec === activeSection || isCompleted) ? "#fff" : "#475569";
+                    let label = isCompleted ? `${sec} ✓` : sec;
+                    html += `<span style="background: ${bg}; color: ${col}; padding: 4px 10px; border-radius: 4px; cursor: pointer; margin-right: 6px; font-weight: bold;" onclick="jumpToSection('${sec}')">${label}</span>`;
+                });
+            }
             document.getElementById('toolbarLinks').innerHTML = html;
             document.getElementById('analysisTitle').innerText = `${activeSection} Analysis`;
         }
