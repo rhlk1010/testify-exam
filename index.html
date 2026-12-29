@@ -35,7 +35,7 @@
 
         body.railway-theme #toolbarActions { display: none; }
         body.railway-theme .q-title { background: white; padding: 6px 10px; border-bottom: 1px solid #cbd5e1; margin-bottom: 0; }
-        body.railway-theme .lang-bar { background: #2493D3; padding: 4px 10px; text-align: right; color: white; font-size: 11px; display: flex !important; justify-content: space-between; align-items: center; }
+        body.railway-theme .lang-bar { background: #2493D3; padding: 4px 10px; text-align: right; color: white; font-size: 11px; display: flex !important; justify-content: flex-end; align-items: center; }
         body.railway-theme .lang-select-box { border-radius: 2px; padding: 2px 4px; font-size: 11px; }
 
         body.railway-theme .q-box { border: none; padding: 15px; position: relative; overflow: hidden; }
@@ -907,8 +907,6 @@
                 });
 
                 let isSelected = selectedOptions[currentIndex] === oIdx;
-                let isRailway = document.body.classList.contains('railway-theme');
-
                 let radioHtml = isRailway
                     ? `<div style="width:16px; height:16px; border-radius:50%; border:1px solid ${isSelected ? '#2493D3' : '#cbd5e1'}; display:flex; align-items:center; justify-content:center; margin-right:12px; background:${isSelected ? '#2493D3' : 'transparent'};"><div style="width:6px; height:6px; border-radius:50%; background:white; display:${isSelected ? 'block' : 'none'};"></div></div>`
                     : `<input type="radio" name="optGroup" ${isSelected ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>`;
@@ -1049,8 +1047,8 @@
                 let bg = "#cbd5e1"; // Default Light Gray (Unvisited)
                 let showGreenDot = false;
 
-                let isRailway = document.body.classList.contains('railway-theme');
                 let cellClass = "";
+                let isRailway = document.body.classList.contains('railway-theme');
 
                 if (isReviewMode) {
                     if (isAns && selectedOptions[idx] === q.correctOptionIndex) cellClass = "cell-answered";
@@ -1081,6 +1079,8 @@
                 if (isRailway) {
                     html += `<div class="palette-cell ${cellClass}" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 } else {
+                    let tcolor = "#fff"; let bradius = "4px";
+                    if (bg === "#cbd5e1") tcolor = "#000";
                     html += `<div class="palette-cell" style="background: ${bg}; color: ${tcolor}; border-radius: ${bradius}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 }
                 localIdx++;
