@@ -523,17 +523,28 @@
             let loaded = false;
 
             if (testId) {
-                try {
-                    let doc = await db.collection("shared_mock_tests").doc(testId).get();
-                    if (doc.exists) {
-                        testData = doc.data();
-                        if (testData.durationMinutes) {
-                            overallTimeLeftSeconds = testData.durationMinutes * 60;
+                let doc = null;
+                for (let attempt = 1; attempt <= 3; attempt++) {
+                    try {
+                        let docRef = await db.collection("shared_mock_tests").doc(testId).get();
+                        if (docRef.exists) {
+                            doc = docRef;
+                            break;
                         }
-                        loaded = true;
+                    } catch (e) {
+                        console.log(`Cloud fetch attempt ${attempt} failed:`, e);
                     }
-                } catch (e) {
-                    console.log("Cloud fetch error", e);
+                    if (attempt < 3) {
+                        await new Promise(r => setTimeout(r, 1500));
+                    }
+                }
+
+                if (doc && doc.exists) {
+                    testData = doc.data();
+                    if (testData.durationMinutes) {
+                        overallTimeLeftSeconds = testData.durationMinutes * 60;
+                    }
+                    loaded = true;
                 }
 
                 if (!loaded) {
