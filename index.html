@@ -90,7 +90,8 @@
 
         .toolbar { background: #f1f5f9; padding: 8px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; font-size: 12px; font-weight: bold; }
         .tag-part { background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 4px; }
-        .btn-action { background: #2563eb; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-left: 6px; }
+        .btn-action { background: #2563EB; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; height: 28px; font-size: 11px; }
+        #toolbarActions { display: flex; gap: 6px; align-items: center; justify-content: center; flex: 1; }
 
         .workspace { display: flex; height: calc(100vh - 110px); }
         .question-panel { flex: 3; padding: 20px; background: #fff; overflow-y: auto; border-right: 1px solid #cbd5e1; }
@@ -637,7 +638,7 @@
                 document.getElementById('testMainTitle').style.display = 'none';
                 document.querySelector('.header-actions .photo-box').parentElement.style.display = 'none';
             } else {
-                document.querySelector('.logo-text').innerText = "testify";
+                document.querySelector('.logo-text').innerText = "TestiFi";
             }
 
             document.getElementById('instExamTitle').innerText = testData.title || "Mock Test";
