@@ -97,7 +97,7 @@
         .palette-panel { flex: 1; background: #f8fafc; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; }
 
         .q-title { font-size: 15px; font-weight: bold; color: #0f172a; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
-        .q-box { border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; overflow: hidden; }
+        .q-box { border: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; border-radius: 6px; background: #fff; overflow: hidden; }
         .option-row { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid #e2e8f0; cursor: pointer; background: #fff; }
         .option-row:last-child { border-bottom: none; }
         .option-row:hover { background: #f8fafc; }
@@ -105,7 +105,7 @@
         .option-row input { margin-right: 12px; }
 
         .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
-        .palette-cell { width: 34px; height: 34px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 12px; position: relative; }
+        .palette-cell { width: 38px; height: 24px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 2px; cursor: pointer; font-size: 11px; position: relative; }
 
         /* Modal & Overlay Styles */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 999; }
@@ -374,6 +374,7 @@
                 </div>
             </div>
 
+            <div id="paletteToggleBtn" onclick="togglePalette()" style="width: 16px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 9px; font-weight: bold; color: #0284c7;">▶</div>
             <div class="palette-panel">
                 <div style="flex: 1; overflow-y: auto;">
                     <div id="railwayPaletteStats" style="display: none; margin-bottom: 12px;">
@@ -948,8 +949,10 @@
 
                 html += `
                     <div class="option-row ${isSelected && !isReviewMode ? 'selected' : ''}" ${bgClass} onclick="selectOption(${oIdx})">
-                        ${radioHtml}
-                        <div style="flex:1;">
+                        <div style="padding-right: 12px; border-right: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; min-width: 40px;">
+                            ${radioHtml}
+                        </div>
+                        <div style="flex:1; padding-left: 12px;">
                             <span style="font-size: 14px; color: #1e293b;">${opt}</span>
                             ${optFigHtml}
                         </div>
@@ -1230,6 +1233,20 @@
             document.getElementById('timerDisplay').innerText = "Submitted";
             loadQuestion(0);
             renderPalette();
+        }
+
+        let isPaletteVisible = true;
+        function togglePalette() {
+            isPaletteVisible = !isPaletteVisible;
+            let panel = document.querySelector('.palette-panel');
+            let btn = document.getElementById('paletteToggleBtn');
+            if (isPaletteVisible) {
+                panel.style.display = 'flex';
+                btn.innerText = '▶';
+            } else {
+                panel.style.display = 'none';
+                btn.innerText = '◀';
+            }
         }
     </script>
 </body>
