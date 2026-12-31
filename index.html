@@ -275,29 +275,23 @@
     <div id="examApp" style="display: none;">
         <div class="exam-header">
             <div class="logo-area">
-                <div class="logo-text">TestiFi</div>
+                <div class="logo-text" style="color: #0284c7;">TestiFi</div>
                 <div class="sub-logo" id="examCategoryTitle">SSC Exam Portal</div>
             </div>
             <div>
-                <h3 id="testMainTitle" style="font-size: 15px; color: #1e293b;">Mock Test</h3>
-                <span style="font-size: 11px; color: #475569;">Roll No : 919304554529</span>
+                <h3 id="testMainTitle" style="font-size: 15px; color: #1e293b; font-weight: bold;">Mock Test</h3>
             </div>
 
             <!-- Header Actions: Pause, Fullscreen, Timer, Photos -->
             <div class="header-actions">
-                <button class="btn-header-icon" onclick="pauseTest()" style="background: transparent; color: white;">
-                    <span style="color: #facc15;">⏸</span>
+                <button class="btn-header-icon" onclick="pauseTest()" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">
+                    <span>⏸</span>
                     <span>Pause</span>
                 </button>
-                <button class="btn-header-icon" onclick="toggleFullscreen()" style="background: transparent; color: white;">
+                <button class="btn-header-icon" onclick="toggleFullscreen()" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">
                     <span>⛶</span>
                     <span>Fullscreen</span>
                 </button>
-
-                <!-- Main Header Timer (Moved up) -->
-                <div class="timer-box" style="background: transparent; font-size: 16px; margin: 0 10px;">
-                    <span id="headerMainTimer" style="font-weight: bold; font-family: monospace;">30:00</span>
-                </div>
 
                 <div class="timer-box">
                     <div class="timer-title" id="timerTitleLabel">Time Left</div>
@@ -1118,7 +1112,8 @@
                 if (isRailway) {
                     html += `<div class="palette-cell ${cellClass}" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 } else {
-                    html += `<div class="palette-cell" style="background: ${bg}; color: ${tcolor}; border-radius: ${bradius}; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
+                    let cellBg = isCurrent ? "#1d4ed8" : (isMarked ? "#f59e0b" : (isAns ? "#16a34a" : (isVisited ? "#38bdf8" : "#2563EB")));
+                    html += `<div class="palette-cell" style="background: ${cellBg}; color: #fff; border-radius: 4px; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 }
                 localIdx++;
             });
