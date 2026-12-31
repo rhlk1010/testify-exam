@@ -275,7 +275,7 @@
     <div id="examApp" style="display: none;">
         <div class="exam-header">
             <div class="logo-area">
-                <div class="logo-text">testify</div>
+                <div class="logo-text">TestiFi</div>
                 <div class="sub-logo" id="examCategoryTitle">SSC Exam Portal</div>
             </div>
             <div>
@@ -329,11 +329,11 @@
                 <span style="color: #dc2626; cursor: pointer;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span>
             </div>
             <div id="toolbarActions">
-                <button class="btn-action" style="background: #9333ea;" onclick="toggleReview()">Mark for Review</button>
-                <button class="btn-action" style="background: #64748b;" onclick="previousQuestion()">Previous</button>
-                <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
+                <button class="btn-action" style="background: #2563EB;" onclick="toggleReview()">Mark for Review</button>
+                <button class="btn-action" style="background: #2563EB;" onclick="previousQuestion()">Previous</button>
+                <button class="btn-action" style="background: #2563EB;" onclick="saveAndNext()">Save & Next</button>
                 <button class="btn-action" style="background: #ea580c; display: none;" id="btnSubmitSection" onclick="openSubmitSectionModal()">Submit Section</button>
-                <button class="btn-action" style="background: #dc2626;" id="btnFinalSubmit" onclick="openFinalSubmitModal()">Final Submit</button>
+                <button class="btn-action" style="background: #2563EB;" id="btnFinalSubmit" onclick="openFinalSubmitModal()">Final Submit</button>
             </div>
         </div>
 
@@ -882,7 +882,7 @@
                 document.getElementById('railwayMarksDisplay').style.display = 'block';
                 document.getElementById('questionHeading').parentElement.style.display = 'none';
             } else {
-                document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1} of ${sectionQuestions.length} (${activeSection})`;
+                document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1}`;
                 document.getElementById('railwayQuestionHeadingBox').style.display = 'none';
                 document.getElementById('questionHeading').parentElement.style.display = 'flex';
             }
