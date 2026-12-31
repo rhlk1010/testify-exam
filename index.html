@@ -99,11 +99,12 @@
 
         .q-title { font-size: 15px; font-weight: bold; color: #0f172a; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
         .q-box { border: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; border-radius: 6px; background: #fff; overflow: hidden; }
-        .option-row { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid #e2e8f0; cursor: pointer; background: #fff; }
-        .option-row:last-child { border-bottom: none; }
-        .option-row:hover { background: #f8fafc; }
-        .option-row.selected { background: transparent; font-weight: normal; }
-        .option-row input { margin-right: 12px; }
+        .options-table { display: table; width: 100%; border-collapse: collapse; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; margin-top: 15px; }
+        .option-tr { display: table-row; cursor: pointer; }
+        .option-tr:hover { background: #f8fafc; }
+        .option-td-radio { display: table-cell; width: 50px; text-align: center; vertical-align: middle; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 12px 8px; }
+        .option-td-text { display: table-cell; vertical-align: middle; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; }
+        .option-tr:last-child .option-td-radio, .option-tr:last-child .option-td-text { border-bottom: none; }
 
         .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
         .palette-cell { width: 38px; height: 24px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 2px; cursor: pointer; font-size: 11px; position: relative; }
@@ -922,13 +923,13 @@
                 figContainer.style.display = 'none';
             }
 
-            let html = '<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 15px 0;">';
+            let html = '<div class="options-table">';
             optsList.forEach((opt, oIdx) => {
                 let isSel = selectedOptions[idx] === oIdx;
-                let bgClass = '';
+                let bgStyle = '';
                 if (isReviewMode) {
-                    if (oIdx === q.correctOptionIndex) bgClass = 'style="background:#dcfce7; border-color:#22c55e;"';
-                    else if (isSel && oIdx !== q.correctOptionIndex) bgClass = 'style="background:#fee2e2; border-color:#ef4444;"';
+                    if (oIdx === q.correctOptionIndex) bgStyle = 'background:#dcfce7;';
+                    else if (isSel && oIdx !== q.correctOptionIndex) bgStyle = 'background:#fee2e2;';
                 }
 
                 let optFigHtml = '';
@@ -950,21 +951,22 @@
                 let isRailway = document.body.classList.contains('railway-theme');
 
                 let radioHtml = isRailway
-                    ? `<div style="width:16px; height:16px; border-radius:50%; border:1px solid ${isSelected ? '#2493D3' : '#cbd5e1'}; display:flex; align-items:center; justify-content:center; margin-right:12px; background:${isSelected ? '#2493D3' : 'transparent'};"><div style="width:6px; height:6px; border-radius:50%; background:white; display:${isSelected ? 'block' : 'none'};"></div></div>`
+                    ? `<div style="width:16px; height:16px; border-radius:50%; border:1px solid ${isSelected ? '#2493D3' : '#cbd5e1'}; display:flex; align-items:center; justify-content:center; background:${isSelected ? '#2493D3' : 'transparent'};"><div style="width:6px; height:6px; border-radius:50%; background:white; display:${isSelected ? 'block' : 'none'};"></div></div>`
                     : `<input type="radio" name="optGroup" ${isSelected ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>`;
 
                 html += `
-                    <div class="option-row ${isSelected && !isReviewMode ? 'selected' : ''}" ${bgClass} onclick="selectOption(${oIdx})">
-                        <div style="padding-right: 12px; border-right: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; min-width: 40px;">
+                    <div class="option-tr" style="${bgStyle}" onclick="selectOption(${oIdx})">
+                        <div class="option-td-radio">
                             ${radioHtml}
                         </div>
-                        <div style="flex:1; padding-left: 12px;">
+                        <div class="option-td-text">
                             <span style="font-size: 14px; color: #1e293b;">${opt}</span>
                             ${optFigHtml}
                         </div>
                     </div>
                 `;
             });
+            html += '</div>';
 
             let expText = (trans && trans.explanation && trans.explanation.trim()) ? trans.explanation : ((langKey === 'HINDI' && q.explanationHindi && q.explanationHindi.trim()) ? q.explanationHindi : q.explanation);
             let expFigs = q.explanationFigures || [];
