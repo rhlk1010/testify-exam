@@ -332,6 +332,9 @@
                 <button class="btn-action" style="background: #ea580c; display: none;" id="btnSubmitSection" onclick="openSubmitSectionModal()">Submit Section</button>
                 <button class="btn-action" style="background: #2563EB;" id="btnFinalSubmit" onclick="openFinalSubmitModal()">Final Submit</button>
             </div>
+            <div style="font-size: 11px; font-weight: bold; color: #1e293b; display: flex; align-items: center; gap: 4px;">
+                Total Questions Answered: <span id="totalAnsweredBadge" style="background: #facc15; padding: 2px 6px; border-radius: 2px; color: #000;">0</span>
+            </div>
         </div>
 
         <div class="workspace" id="workspace">
@@ -397,7 +400,9 @@
                     </div>
 
                     <div>
-                        <h4 id="sscPaletteTitle" style="font-size: 13px; font-weight: bold; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 10px;">Question Palette</h4>
+                        <div style="font-weight: bold; font-size: 13px; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">
+                            <span style="color: #0284c7;">▶</span> Test
+                        </div>
                         <div class="palette-grid" id="paletteGrid"></div>
                     </div>
                 </div>
@@ -917,7 +922,7 @@
                 figContainer.style.display = 'none';
             }
 
-            let html = "";
+            let html = '<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 15px 0;">';
             optsList.forEach((opt, oIdx) => {
                 let isSel = selectedOptions[idx] === oIdx;
                 let bgClass = '';
@@ -1148,6 +1153,10 @@
             });
             document.getElementById('statAnswered').innerText = ansCount;
             document.getElementById('statNotAnswered').innerText = notAnsCount;
+
+            let totalAns = Object.keys(selectedOptions).length;
+            let badge = document.getElementById('totalAnsweredBadge');
+            if(badge) badge.innerText = totalAns;
 
             if (document.body.classList.contains('railway-theme')) {
                 document.getElementById('rStatAns').innerText = ansCount;
