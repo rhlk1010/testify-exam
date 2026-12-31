@@ -327,7 +327,7 @@
                 <span style="color: #dc2626; cursor: pointer;" onclick="openInstructionsOverlay()">INSTRUCTIONS</span>
             </div>
             <div id="toolbarActions">
-                <button class="btn-action" style="background: #2563EB;" onclick="toggleReview()">Mark for Review</button>
+                <button class="btn-action" style="background: #2563EB;" id="btnMarkReview" onclick="toggleReview()">Mark for Review</button>
                 <button class="btn-action" style="background: #2563EB;" onclick="previousQuestion()">Previous</button>
                 <button class="btn-action" style="background: #2563EB;" onclick="saveAndNext()">Save & Next</button>
                 <button class="btn-action" style="background: #ea580c; display: none;" id="btnSubmitSection" onclick="openSubmitSectionModal()">Submit Section</button>
@@ -870,6 +870,7 @@
             activeSection = q.section || "PART-A";
             renderToolbarSections();
             updateLanguageDropdown();
+            updateReviewButtonText();
 
             // Calculate Section-Local Question Number (1 to N for current section)
             let sectionQuestions = testData.questions.filter(item => (item.section || "PART-A") === activeSection);
@@ -1068,12 +1069,19 @@
             }
         }
 
+        function updateReviewButtonText() {
+            let isMarked = markedReviews.has(currentIndex);
+            let btn = document.getElementById('btnMarkReview');
+            if (btn) btn.innerText = isMarked ? "Unmark Review" : "Mark for Review";
+        }
+
         function toggleReview() {
             if (markedReviews.has(currentIndex)) {
                 markedReviews.delete(currentIndex);
             } else {
                 markedReviews.add(currentIndex);
             }
+            updateReviewButtonText();
             renderPalette();
             saveAndNext();
         }
@@ -1125,8 +1133,9 @@
                 if (isRailway) {
                     html += `<div class="palette-cell ${cellClass}" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 } else {
-                    let cellBg = isCurrent ? "#1d4ed8" : (isMarked ? "#f59e0b" : (isAns ? "#16a34a" : (isVisited ? "#38bdf8" : "#2563EB")));
-                    html += `<div class="palette-cell" style="background: ${cellBg}; color: #fff; border-radius: 4px; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
+                    let cellBg = isCurrent ? "#1d4ed8" : (isMarked ? "#FFEA00" : (isAns ? "#16a34a" : (isVisited ? "#38bdf8" : "#2563EB")));
+                    let tcolor = isMarked ? "#000" : "#fff";
+                    html += `<div class="palette-cell" style="background: ${cellBg}; color: ${tcolor}; border-radius: 2px; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
                 }
                 localIdx++;
             });
