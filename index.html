@@ -70,6 +70,44 @@
         body.railway-theme .icon-not-visited { background: #EAEAEA; color: black; border-radius: 4px; border: 1px solid #cbd5e1; }
         body.railway-theme .icon-ans-marked { background: #5C3195; border-radius: 50%; position: relative; }
 
+        /* BANK THEME OVERRIDES */
+        body.bank-theme .exam-header { background: #F5F7FA; color: #1E293B; border-bottom: 1px solid #CFD8DC; padding: 8px 14px; }
+        body.bank-theme .logo-text { color: #1E293B; font-size: 13px; font-weight: bold; }
+        body.bank-theme #testMainTitle { display: none; }
+        body.bank-theme .timer-box { background: #ECEFF1; border: none; padding: 4px 12px; color: #37474F; text-align: center; border-radius: 4px; display: flex; align-items: center; gap: 8px; }
+        body.bank-theme .timer-title { display: block; font-size: 11px; font-weight: 600; color: #37474F; }
+        body.bank-theme .timer-val { font-size: 14px; font-weight: bold; color: white; background: #455A64; padding: 2px 6px; border-radius: 2px; }
+        body.bank-theme .btn-header-icon { display: none; }
+        body.bank-theme #bankFullscreenBtn { display: block !important; background: transparent; color: #0097A7; border: 1px solid #0097A7; padding: 2px 8px; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+        body.bank-theme .photo-box { display: none; }
+
+        body.bank-theme .toolbar { background: white; padding: 4px 14px; border-bottom: 1px solid #CFD8DC; display: flex; align-items: center; }
+        body.bank-theme #toolbarLinks { gap: 4px; }
+        body.bank-theme #toolbarLinks span { display: none; }
+        body.bank-theme #toolbarLinks .tag-part { display: inline-block; background: white; color: #37474F; border: 1px solid #CFD8DC; border-radius: 4px; padding: 4px 12px; font-size: 11px; }
+        body.bank-theme #toolbarLinks .tag-part.active { background: #00838F; color: white; border: none; }
+        body.bank-theme #toolbarLinks::before { content: "SECTIONS | "; font-size: 10px; font-weight: bold; color: #546E7A; margin-right: 8px; }
+        body.bank-theme #totalAnsweredBadge { display: none; }
+
+        body.bank-theme .q-title { display: none; }
+        body.bank-theme .q-box { border: none; padding: 10px; background: transparent; display: flex; gap: 10px; height: 100%; overflow: hidden; }
+        body.bank-theme #bankQuestionSubHeader { display: flex !important; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 8px; }
+
+        body.bank-theme .split-left { flex: 1; overflow-y: auto; padding-right: 8px; display: none; }
+        body.bank-theme .split-right { flex: 1; overflow-y: auto; padding-left: 8px; border-left: 1px solid #CFD8DC; }
+        body.bank-theme.single-pane .split-left { display: none !important; }
+        body.bank-theme.single-pane .split-right { border-left: none; padding-left: 0; }
+
+        body.bank-theme .options-table { border: 1px solid #ECEFF1; margin-top: 14px; }
+        body.bank-theme .option-td-radio { border-right: 1px solid #ECEFF1; border-bottom: 1px solid #ECEFF1; padding: 10px 8px; }
+        body.bank-theme .option-td-text { border-bottom: 1px solid #ECEFF1; padding: 10px 8px; }
+        body.bank-theme .option-tr.selected { background: transparent; }
+
+        body.bank-theme .palette-panel { background: #E0F7FA; padding: 8px; width: 260px; }
+        body.bank-theme .palette-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+        body.bank-theme .palette-cell { width: 32px; height: 32px; font-size: 11px; border-radius: 3px; font-weight: bold; border: 1px solid #B0BEC5; color: black; background: white; }
+        body.bank-theme .palette-cell.active { border: 2px solid #00838F; }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background: #f8fafc; color: #1e293b; }
 
@@ -288,6 +326,9 @@
 
             <!-- Header Actions: Pause, Fullscreen, Timer, Photos -->
             <div class="header-actions">
+                <button class="btn-header-icon" id="bankFullscreenBtn" style="display: none;" onclick="toggleFullscreen()">
+                    फुल स्क्रीन स्विच करें
+                </button>
                 <button class="btn-header-icon" onclick="pauseTest()" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">
                     <span>⏸</span>
                     <span>Pause</span>
@@ -339,7 +380,21 @@
         </div>
 
         <div class="workspace" id="workspace">
-            <div class="question-panel">
+            <div class="question-panel" id="questionPanelMain">
+                <div class="q-title" id="bankQuestionSubHeader" style="display: none;">
+                    <span id="questionHeadingBank">Question No. 1</span>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <span style="font-size: 10px; color: #546E7A; font-weight: bold;">Marks</span>
+                        <span style="background: #2E7D32; color: white; padding: 2px 6px; border-radius: 10px; font-size: 9px; font-weight: bold;" id="bankPosMark">+1</span>
+                        <span style="background: #D32F2F; color: white; padding: 2px 6px; border-radius: 10px; font-size: 9px; font-weight: bold;" id="bankNegMark">-0.25</span>
+                        <span style="font-size: 11px; color: #546E7A; margin-left: 8px;">View in</span>
+                        <select id="bankLangSelectDropdown" class="lang-select-box" style="border: 1px solid #CFD8DC; color: #00838F;" onchange="onLanguageChanged(this.value)">
+                            <option value="ENGLISH">ENGLISH</option>
+                            <option value="HINDI">HINDI</option>
+                        </select>
+                        <span style="font-size: 11px; color: #78909C; margin-left: 8px; cursor: pointer;">⚠️ सूचित करें</span>
+                    </div>
+                </div>
                 <div class="q-title">
                     <span id="questionHeading">Question No. 1</span>
                     <div id="sscLangBox">
@@ -382,6 +437,23 @@
             <div id="paletteToggleBtn" onclick="togglePalette()" style="width: 16px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 9px; font-weight: bold; color: #0284c7;">▶</div>
             <div class="palette-panel">
                 <div style="flex: 1; overflow-y: auto;">
+                    <div id="bankProfileBox" style="display: none; margin-bottom: 12px; background: #fff; border: 1px solid #B2EBF2; border-radius: 4px; padding: 8px;">
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                            <span style="color: #FFB300;">⭐</span>
+                            <span style="font-weight: bold; font-size: 12px; color: #263238;">Albert</span>
+                        </div>
+                        <div style="display: flex; gap: 4px; font-size: 9px; font-weight: bold; margin-bottom: 4px;">
+                            <span style="background: #2E7D32; color: white; padding: 2px 4px; border-radius: 10px; flex: 1; text-align: center;" id="bankStatAns">0 Answered</span>
+                            <span style="background: #7B1FA2; color: white; padding: 2px 4px; border-radius: 10px; flex: 1; text-align: center;" id="bankStatMark">0 Marked</span>
+                            <span style="background: #fff; color: #000; border: 1px solid #B0BEC5; padding: 2px 4px; border-radius: 10px; flex: 1; text-align: center;" id="bankStatNotVis">0 Not Visited</span>
+                        </div>
+                        <div style="display: flex; gap: 4px; font-size: 9px; font-weight: bold;">
+                            <span style="background: #7B1FA2; color: white; padding: 2px 4px; border-radius: 10px; flex: 1.5; text-align: center;" id="bankStatAnsMark">0 Marked & ans</span>
+                            <span style="background: #D32F2F; color: white; padding: 2px 4px; border-radius: 10px; flex: 1; text-align: center;" id="bankStatNotAns">0 Not Answered</span>
+                        </div>
+                        <div style="background: #80DEEA; color: #004D40; padding: 4px 8px; font-size: 11px; font-weight: bold; margin-top: 8px; border-radius: 2px;" id="bankSectionLabel">SECTION : Test</div>
+                    </div>
+                <div style="flex: 1; overflow-y: auto;">
                     <div id="railwayPaletteStats" style="display: none; margin-bottom: 12px;">
                         <div style="display: flex; justify-content: space-between;">
                             <div class="railway-status-box"><span class="railway-status-icon icon-answered" id="rStatAns">0</span> Answered</div>
@@ -417,6 +489,24 @@
                         <span>Not Answered</span><strong id="statNotAnswered" style="background: #facc15; padding: 0 6px;">0</strong>
                     </div>
                 </div>
+                <div id="bankBottomSideButtons" style="display: none; flex-direction: column; gap: 6px; margin-top: 15px;">
+                    <div style="display: flex; gap: 4px;">
+                        <button style="background: #B2EBF2; color: #004D40; border: none; padding: 6px; font-size: 10px; font-weight: bold; border-radius: 4px; flex: 1; cursor: pointer;">Question Paper</button>
+                        <button style="background: #B2EBF2; color: #004D40; border: none; padding: 6px; font-size: 10px; font-weight: bold; border-radius: 4px; flex: 1; cursor: pointer;" onclick="openInstructionsOverlay()">Instructions</button>
+                    </div>
+                    <button style="background: #00BCD4; color: white; border: none; padding: 8px; font-size: 12px; font-weight: bold; border-radius: 4px; width: 100%; cursor: pointer;" onclick="openFinalSubmitModal()">Submit Test</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="bankBottomBar" style="display: none; align-items: center; width: 100%; box-sizing: border-box; padding: 8px 15px; background: #ECEFF1; border-top: 1px solid #CFD8DC;">
+            <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-start;">
+                <button style="background: #80DEEA; color: #004D40; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px;" onclick="toggleReview(); saveAndNext();">Mark for Review & Next</button>
+                <button style="background: #80DEEA; color: #004D40; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px;" onclick="clearResponse();">Clear Response</button>
+            </div>
+            <div style="flex-grow: 1;"></div>
+            <div style="display: flex; gap: 8px; align-items: center; padding-right: 15px;">
+                <button style="background: #00BCD4; color: white; border: none; padding: 6px 16px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px;" onclick="saveAndNext();">Save & Next</button>
             </div>
         </div>
 
@@ -643,6 +733,19 @@
                 document.querySelector('.logo-text').innerText = testData.title || "Railway Mock Test";
                 document.getElementById('testMainTitle').style.display = 'none';
                 document.querySelector('.header-actions .photo-box').parentElement.style.display = 'none';
+            } else if (testData.category && testData.category.toLowerCase() === 'bank') {
+                document.body.classList.add('bank-theme');
+                let bankBottomBar = document.getElementById('bankBottomBar');
+                if(bankBottomBar) bankBottomBar.style.display = 'flex';
+                document.getElementById('toolbarActions').style.display = 'none';
+                let bankProfileBox = document.getElementById('bankProfileBox');
+                if(bankProfileBox) bankProfileBox.style.display = 'block';
+                let bankSubHeader = document.getElementById('bankQuestionSubHeader');
+                if(bankSubHeader) bankSubHeader.style.display = 'flex';
+                let bankBottomSide = document.getElementById('bankBottomSideButtons');
+                if(bankBottomSide) bankBottomSide.style.display = 'flex';
+                let analysisBox = document.getElementById('analysisTitle');
+                if(analysisBox && analysisBox.parentElement) analysisBox.parentElement.style.display = 'none';
             } else {
                 document.querySelector('.logo-text').innerText = "TestiFi";
             }
@@ -842,7 +945,7 @@
                 : ["ENGLISH", "HINDI"];
 
             let langSelect = document.getElementById('langSelectDropdown');
-            let railwayLangSelect = document.getElementById('railwayLangSelect');
+            let bankLangSelect = document.getElementById('bankLangSelectDropdown');
             let html = "";
             allowedLangs.forEach(lang => {
                 let sel = (lang.toUpperCase() === currentSelectedLanguage.toUpperCase()) ? "selected" : "";
@@ -850,11 +953,13 @@
             });
             if(langSelect) langSelect.innerHTML = html;
             if(railwayLangSelect) railwayLangSelect.innerHTML = html;
+            if(bankLangSelect) bankLangSelect.innerHTML = html;
 
             if (!allowedLangs.map(l => l.toUpperCase()).includes(currentSelectedLanguage.toUpperCase())) {
                 currentSelectedLanguage = allowedLangs[0];
                 if(langSelect) langSelect.value = currentSelectedLanguage;
                 if(railwayLangSelect) railwayLangSelect.value = currentSelectedLanguage;
+                if(bankLangSelect) bankLangSelect.value = currentSelectedLanguage;
             }
         }
 
@@ -888,6 +993,8 @@
             if (secLocalIdx === -1) secLocalIdx = 0;
 
             let isRailway = document.body.classList.contains('railway-theme');
+            let isBank = document.body.classList.contains('bank-theme');
+
             if (isRailway) {
                 let pMarks = testData.positiveMarks || 1.0;
                 let nMarks = testData.negativeMarks || 0.33;
@@ -896,10 +1003,22 @@
                 document.getElementById('railwayMarksDisplay').innerHTML = `Marks for correct answer: ${pMarks} | Negative Marks: ${nMarks}`;
                 document.getElementById('railwayMarksDisplay').style.display = 'block';
                 document.getElementById('questionHeading').parentElement.style.display = 'none';
+                let bankSubHeader = document.getElementById('bankQuestionSubHeader');
+                if(bankSubHeader) bankSubHeader.style.display = 'none';
+            } else if (isBank) {
+                document.getElementById('questionHeadingBank').innerText = `Question No. ${secLocalIdx + 1}`;
+                document.getElementById('bankPosMark').innerText = `+${testData.positiveMarks || 1.0}`;
+                document.getElementById('bankNegMark').innerText = `-${testData.negativeMarks || 0.25}`;
+                document.getElementById('railwayQuestionHeadingBox').style.display = 'none';
+                document.getElementById('questionHeading').parentElement.style.display = 'none';
+                let bankSubHeader = document.getElementById('bankQuestionSubHeader');
+                if(bankSubHeader) bankSubHeader.style.display = 'flex';
             } else {
                 document.getElementById('questionHeading').innerText = `Question No. ${secLocalIdx + 1}`;
                 document.getElementById('railwayQuestionHeadingBox').style.display = 'none';
                 document.getElementById('questionHeading').parentElement.style.display = 'flex';
+                let bankSubHeader = document.getElementById('bankQuestionSubHeader');
+                if(bankSubHeader) bankSubHeader.style.display = 'none';
             }
 
             // Multi-language translation support
@@ -908,30 +1027,91 @@
             let qText = (trans && trans.questionText && trans.questionText.trim()) ? trans.questionText : ((langKey === 'HINDI' && q.questionTextHindi && q.questionTextHindi.trim()) ? q.questionTextHindi : q.questionText);
             let optsList = (trans && trans.options && trans.options.length > 0) ? trans.options : ((langKey === 'HINDI' && q.optionsHindi && q.optionsHindi.length === q.options.length) ? q.optionsHindi : q.options);
 
-            document.getElementById('questionText').innerText = qText;
-
-            // Render Figure / Graph / Chart / Table if present
-            // Render Figures for Question (Supports Multiple Figures)
-            let figContainer = document.getElementById('figureContainer');
             let qFigs = (q.questionFigures && q.questionFigures.length > 0) ? q.questionFigures : (q.figureDescription ? [q.figureDescription] : []);
-            if (qFigs.length > 0) {
-                let fullFigHtml = '';
-                qFigs.forEach(figData => {
-                    let cleanData = figData.trim();
-                    if (cleanData.startsWith('data:image') || (cleanData.length > 100 && !cleanData.startsWith('<') && !cleanData.startsWith('http'))) {
+            let hasComprehensionOrFigure = qFigs.length > 0 || qText.toLowerCase().includes("comprehension") || qText.toLowerCase().includes("directions") || qText.toLowerCase().includes("question:") || qText.toLowerCase().includes("निर्देश:") || qText.toLowerCase().includes("प्रश्न:");
+
+            if (isBank && hasComprehensionOrFigure) {
+                let passageText = qText;
+                let questionOnlyText = "";
+                if (qText.toLowerCase().includes("question:")) {
+                    let parts = qText.split(/question:/i);
+                    passageText = parts[0].trim();
+                    questionOnlyText = "Question: " + parts.slice(1).join("question:").trim();
+                } else if (qText.toLowerCase().includes("प्रश्न:")) {
+                    let parts = qText.split(/प्रश्न:/i);
+                    passageText = parts[0].trim();
+                    questionOnlyText = "प्रश्न: " + parts.slice(1).join("प्रश्न:").trim();
+                }
+
+                let splitHtml = `
+                    <div style="display: flex; gap: 10px; width: 100%; height: 100%;">
+                        <div class="split-left" style="display: block;">
+                            <div style="font-size: 12px; font-weight: bold; color: #37474F; margin-bottom: 6px;">Comprehension: (Que No. ${secLocalIdx + 1})</div>
+                `;
+
+                if (qFigs.length > 0) {
+                    qFigs.forEach(figData => {
+                        let cleanData = figData.trim();
                         let imgSrc = cleanData.startsWith('data:image') ? cleanData : ('data:image/png;base64,' + cleanData);
-                        fullFigHtml += `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px;"><img src="${imgSrc}" style="max-width: 100%; max-height: 380px; height: auto; border-radius: 6px; display: inline-block; vertical-align: top;" /></div>`;
-                    } else if (cleanData.includes('<svg') || cleanData.includes('<table')) {
-                        fullFigHtml += `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px; overflow-x: auto;">${cleanData}</div>`;
-                    } else {
-                        fullFigHtml += `<div style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px; font-size: 13px; font-weight: 500; color: #1e293b;">${cleanData}</div>`;
-                    }
-                });
-                figContainer.innerHTML = fullFigHtml;
-                figContainer.style.display = 'block';
+                        splitHtml += `<div style="text-align:center; padding: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px;"><img src="${imgSrc}" style="max-width: 100%; height: auto; border-radius: 6px;" /></div>`;
+                    });
+                }
+
+                splitHtml += `
+                            <div style="font-size: 13px; font-weight: 500; color: #263238;">${passageText}</div>
+                        </div>
+                        <div class="split-right">
+                            <div style="font-size: 12px; font-weight: bold; color: #37474F; margin-bottom: 6px;">Question:</div>
+                            <div style="font-size: 13px; font-weight: 500; color: #263238; margin-bottom: 10px;">${questionOnlyText}</div>
+                            <div id="optionsList"></div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('questionText').style.display = 'none';
+                let figContainer = document.getElementById('figureContainer');
+                if (figContainer) figContainer.style.display = 'none';
+
+                let existingSplit = document.getElementById('bankSplitContainer');
+                if (!existingSplit) {
+                    existingSplit = document.createElement('div');
+                    existingSplit.id = 'bankSplitContainer';
+                    existingSplit.style.cssText = "width: 100%; height: 100%; overflow: hidden;";
+                    let qBox = document.querySelector('.q-box');
+                    qBox.insertBefore(existingSplit, qBox.firstChild);
+                }
+                existingSplit.style.display = 'block';
+                existingSplit.innerHTML = splitHtml;
             } else {
-                figContainer.innerHTML = '';
-                figContainer.style.display = 'none';
+                let existingSplit = document.getElementById('bankSplitContainer');
+                if (existingSplit) existingSplit.style.display = 'none';
+                document.getElementById('questionText').style.display = 'block';
+                document.getElementById('questionText').innerText = qText;
+
+                let figContainer = document.getElementById('figureContainer');
+                if (qFigs.length > 0) {
+                    let fullFigHtml = '';
+                    qFigs.forEach(figData => {
+                        let cleanData = figData.trim();
+                        if (cleanData.startsWith('data:image') || (cleanData.length > 100 && !cleanData.startsWith('<') && !cleanData.startsWith('http'))) {
+                            let imgSrc = cleanData.startsWith('data:image') ? cleanData : ('data:image/png;base64,' + cleanData);
+                            fullFigHtml += `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px;"><img src="${imgSrc}" style="max-width: 100%; max-height: 380px; height: auto; border-radius: 6px; display: inline-block; vertical-align: top;" /></div>`;
+                        } else if (cleanData.includes('<svg') || cleanData.includes('<table')) {
+                            fullFigHtml += `<div style="text-align:center; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px; overflow-x: auto;">${cleanData}</div>`;
+                        } else {
+                            fullFigHtml += `<div style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 10px; font-size: 13px; font-weight: 500; color: #1e293b;">${cleanData}</div>`;
+                        }
+                    });
+                    figContainer.innerHTML = fullFigHtml;
+                    figContainer.style.display = 'block';
+                } else {
+                    figContainer.innerHTML = '';
+                    figContainer.style.display = 'none';
+                }
+
+                let optContainer = document.getElementById('optionsList');
+                if(optContainer && optContainer.parentElement.id !== 'bankSplitContainer') {
+                    // Make sure optionslist is visible in standard view
+                }
             }
 
             let html = '<div class="options-table">';
@@ -1142,8 +1322,15 @@
                 let greenDotColor = isRailway ? "#399500" : "#16a34a";
                 let greenDotHtml = showGreenDot ? `<span style="position: absolute; bottom: 0px; right: 0px; width: 8px; height: 8px; background: ${greenDotColor}; border-radius: 50%; border: 1px solid #fff;"></span>` : '';
 
+                let isBank = document.body.classList.contains('bank-theme');
                 if (isRailway) {
                     html += `<div class="palette-cell ${cellClass}" onclick="loadQuestion(${idx})">${localIdx}${greenDotHtml}</div>`;
+                } else if (isBank) {
+                    let cellBg = (isAns && isMarked) ? "#7B1FA2" : (isAns ? "#2E7D32" : (isMarked ? "#7B1FA2" : (isVisited ? "#D32F2F" : "#FFFFFF")));
+                    let tcolor = (isVisited || isAns || isMarked) ? "#FFF" : "#000";
+                    let cellBorder = isCurrent ? "2px solid #00838F" : "1px solid #B0BEC5";
+                    let checkHtml = (isAns && isMarked) ? '<span style="position:absolute; top:1px; right:1px; color:#76FF03; font-size:8px; font-weight:bold;">✓</span>' : '';
+                    html += `<div class="palette-cell" style="background: ${cellBg}; color: ${tcolor}; border: ${cellBorder}; border-radius: 3px; position: relative;" onclick="loadQuestion(${idx})">${localIdx}${checkHtml}</div>`;
                 } else {
                     let cellBg = isCurrent ? "#1d4ed8" : (isMarked ? "#FFEA00" : (isAns ? "#16a34a" : (isVisited ? "#38bdf8" : "#2563EB")));
                     let tcolor = isMarked ? "#000" : "#fff";
@@ -1187,6 +1374,17 @@
                 document.getElementById('rStatAns').innerText = ansCount;
                 document.getElementById('rStatNotAns').innerText = notAnsCount;
                 document.getElementById('rStatMark').innerText = markedCount;
+            } else if (document.body.classList.contains('bank-theme')) {
+                let notVisCount = sectionQuestions.filter(q => !visitedQuestions.has(testData.questions.indexOf(q))).length;
+                let ansMarkedCount = sectionQuestions.filter(q => selectedOptions.hasOwnProperty(testData.questions.indexOf(q)) && markedReviews.has(testData.questions.indexOf(q))).length;
+                let notAnsCountBank = sectionQuestions.filter(q => visitedQuestions.has(testData.questions.indexOf(q)) && !selectedOptions.hasOwnProperty(testData.questions.indexOf(q))).length;
+
+                let bAns = document.getElementById('bankStatAns'); if(bAns) bAns.innerText = `${ansCount} Answered`;
+                let bMark = document.getElementById('bankStatMark'); if(bMark) bMark.innerText = `${markedCount} Marked`;
+                let bNotVis = document.getElementById('bankStatNotVis'); if(bNotVis) bNotVis.innerText = `${notVisCount} Not Visited`;
+                let bAnsMark = document.getElementById('bankStatAnsMark'); if(bAnsMark) bAnsMark.innerText = `${ansMarkedCount} Marked & ans`;
+                let bNotAns = document.getElementById('bankStatNotAns'); if(bNotAns) bNotAns.innerText = `${notAnsCountBank} Not Answered`;
+                let bSecLbl = document.getElementById('bankSectionLabel'); if(bSecLbl) bSecLbl.innerText = `SECTION : ${activeSection}`;
             }
         }
 
