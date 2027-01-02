@@ -734,38 +734,89 @@
         }
 
         function showInstructionScreen() {
-            if (testData.category && testData.category.toLowerCase() === 'railway') {
-                document.body.classList.add('railway-theme');
-                document.querySelector('.railway-secondary-header').style.display = 'flex';
-                document.querySelector('.railway-bottom-bar').style.display = 'flex';
-                document.getElementById('railwayLangBar').style.display = 'flex';
-                document.getElementById('railwayWatermark').style.display = 'flex';
-                document.getElementById('railwayPaletteStats').style.display = 'block';
-                document.getElementById('railwayPaletteTitle').innerText = testData.title || "Railway Test";
+            let cat = (testData.category || "ssc").toLowerCase();
 
-                // In railway, we show the toolbarLinks because we injected the sections there
-                document.getElementById('toolbarLinks').style.display = 'flex';
-                document.getElementById('analysisTitle').parentElement.style.display = 'none';
-                document.getElementById('sscLangBox').style.display = 'none';
-                document.getElementById('sscPaletteTitle').style.display = 'none';
+            let railwaySecHeader = document.querySelector('.railway-secondary-header');
+            let railwayBottomBar = document.querySelector('.railway-bottom-bar');
+            let railwayLangBar = document.getElementById('railwayLangBar');
+            let railwayWatermark = document.getElementById('railwayWatermark');
+            let railwayStats = document.getElementById('railwayPaletteStats');
+
+            let bankBottomBar = document.getElementById('bankBottomBar');
+            let bankProfileBox = document.getElementById('bankProfileBox');
+            let bankSubHeader = document.getElementById('bankQuestionSubHeader');
+            let bankBottomSide = document.getElementById('bankBottomSideButtons');
+            let bankFullscreenBtn = document.getElementById('bankFullscreenBtn');
+
+            let sscBottomBar = document.getElementById('sscBottomBar');
+            let sscAnalysis = document.getElementById('sscAnalysisBox');
+            let sscLangBox = document.getElementById('sscLangBox');
+            let sscPaletteTitle = document.getElementById('sscPaletteTitle');
+            let toolbarActions = document.getElementById('toolbarActions');
+
+            if (cat.includes('railway') || cat.includes('rrb') || cat.includes('ntpc')) {
+                document.body.classList.remove('bank-theme');
+                document.body.classList.add('railway-theme');
+
+                if(railwaySecHeader) railwaySecHeader.style.display = 'flex';
+                if(railwayBottomBar) railwayBottomBar.style.display = 'flex';
+                if(railwayLangBar) railwayLangBar.style.display = 'flex';
+                if(railwayWatermark) railwayWatermark.style.display = 'flex';
+                if(railwayStats) railwayStats.style.display = 'block';
+
+                if(bankBottomBar) bankBottomBar.style.display = 'none';
+                if(bankProfileBox) bankProfileBox.style.display = 'none';
+                if(bankSubHeader) bankSubHeader.style.display = 'none';
+                if(bankBottomSide) bankBottomSide.style.display = 'none';
+                if(bankFullscreenBtn) bankFullscreenBtn.style.display = 'none';
+
+                if(sscBottomBar) sscBottomBar.style.display = 'none';
+                if(sscAnalysis) sscAnalysis.style.display = 'none';
+                if(sscLangBox) sscLangBox.style.display = 'none';
+                if(sscPaletteTitle) sscPaletteTitle.style.display = 'none';
 
                 document.querySelector('.logo-text').innerText = testData.title || "Railway Mock Test";
                 document.getElementById('testMainTitle').style.display = 'none';
-                document.querySelector('.header-actions .photo-box').parentElement.style.display = 'none';
-            } else if (testData.category && testData.category.toLowerCase() === 'bank') {
+            } else if (cat.includes('bank') || cat.includes('ibps') || cat.includes('lic')) {
+                document.body.classList.remove('railway-theme');
                 document.body.classList.add('bank-theme');
-                let bankBottomBar = document.getElementById('bankBottomBar');
+
                 if(bankBottomBar) bankBottomBar.style.display = 'flex';
-                document.getElementById('toolbarActions').style.display = 'none';
-                let bankProfileBox = document.getElementById('bankProfileBox');
                 if(bankProfileBox) bankProfileBox.style.display = 'block';
-                let bankSubHeader = document.getElementById('bankQuestionSubHeader');
                 if(bankSubHeader) bankSubHeader.style.display = 'flex';
-                let bankBottomSide = document.getElementById('bankBottomSideButtons');
                 if(bankBottomSide) bankBottomSide.style.display = 'flex';
-                let analysisBox = document.getElementById('analysisTitle');
-                if(analysisBox && analysisBox.parentElement) analysisBox.parentElement.style.display = 'none';
+                if(bankFullscreenBtn) bankFullscreenBtn.style.display = 'block';
+
+                if(railwaySecHeader) railwaySecHeader.style.display = 'none';
+                if(railwayBottomBar) railwayBottomBar.style.display = 'none';
+                if(railwayLangBar) railwayLangBar.style.display = 'none';
+                if(railwayWatermark) railwayWatermark.style.display = 'none';
+                if(railwayStats) railwayStats.style.display = 'none';
+
+                if(sscBottomBar) sscBottomBar.style.display = 'none';
+                if(sscAnalysis) sscAnalysis.style.display = 'none';
+                if(toolbarActions) toolbarActions.style.display = 'none';
             } else {
+                document.body.classList.remove('railway-theme', 'bank-theme');
+
+                if(sscBottomBar) sscBottomBar.style.display = 'flex';
+                if(sscAnalysis) sscAnalysis.style.display = 'block';
+                if(sscLangBox) sscLangBox.style.display = 'flex';
+                if(sscPaletteTitle) sscPaletteTitle.style.display = 'flex';
+                if(toolbarActions) toolbarActions.style.display = 'flex';
+
+                if(railwaySecHeader) railwaySecHeader.style.display = 'none';
+                if(railwayBottomBar) railwayBottomBar.style.display = 'none';
+                if(railwayLangBar) railwayLangBar.style.display = 'none';
+                if(railwayWatermark) railwayWatermark.style.display = 'none';
+                if(railwayStats) railwayStats.style.display = 'none';
+
+                if(bankBottomBar) bankBottomBar.style.display = 'none';
+                if(bankProfileBox) bankProfileBox.style.display = 'none';
+                if(bankSubHeader) bankSubHeader.style.display = 'none';
+                if(bankBottomSide) bankBottomSide.style.display = 'none';
+                if(bankFullscreenBtn) bankFullscreenBtn.style.display = 'none';
+
                 document.querySelector('.logo-text').innerText = "TestiFi";
             }
 
