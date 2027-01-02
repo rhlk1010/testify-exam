@@ -16,9 +16,10 @@
 
     <style>
         /* RAILWAY THEME OVERRIDES */
-        body.railway-theme .exam-header { background: #157BB7; color: white; border-bottom: none; padding: 6px 15px; }
-        body.railway-theme .logo-text { color: white; font-size: 16px; }
-        body.railway-theme .sub-logo { display: none; }
+        body.railway-theme .exam-header { background: #157BB7; color: white; border-bottom: none; padding: 8px 16px; }
+        body.railway-theme .logo-text { color: white !important; font-size: 18px; font-weight: 800; }
+        body.railway-theme .sub-logo { display: block !important; color: #e0f2fe !important; font-size: 11px; font-weight: 700; margin-top: 2px; }
+        body.railway-theme #testMainTitle { display: block !important; color: white !important; font-size: 14px; font-weight: bold; }
         body.railway-theme .btn-header-icon { background: rgba(51,65,85,0.5); color: white; border: none; font-size: 10px; padding: 4px 8px; }
         body.railway-theme .btn-header-icon:hover { background: rgba(51,65,85,0.8); }
         body.railway-theme .timer-box { background: transparent; border: none; padding: 0; color: #0F172A; text-align: left; }
@@ -29,11 +30,11 @@
         body.railway-theme .railway-secondary-header { display: flex !important; justify-content: space-between; align-items: center; padding: 4px 15px; background: white; border-bottom: 1px solid #cbd5e1; }
 
         body.railway-theme .toolbar { background: #157BB7; padding: 0 4px; border-bottom: 1px solid #cbd5e1; align-items: flex-end; }
-        body.railway-theme .tag-part { background: #2493D3; color: white; border-radius: 4px 4px 0 0; padding: 6px 12px; margin-right: 2px; cursor: pointer; }
+        body.railway-theme .tag-part { background: #2493D3; color: white; border-radius: 4px 4px 0 0; padding: 6px 14px; margin-right: 2px; cursor: pointer; font-weight: bold; font-size: 12px; }
         body.railway-theme .tag-part.active { background: #2493D3; }
         body.railway-theme .tag-part:not(.active) { background: #157BB7; }
 
-        body.railway-theme #toolbarActions { display: none; }
+        body.railway-theme #toolbarActions { display: none !important; }
         body.railway-theme .q-title { background: white; padding: 6px 10px; border-bottom: 1px solid #cbd5e1; margin-bottom: 0; }
         body.railway-theme .lang-bar { background: #2493D3; padding: 4px 10px; text-align: right; color: white; font-size: 11px; display: flex !important; justify-content: space-between; align-items: center; }
         body.railway-theme .lang-select-box { border-radius: 2px; padding: 2px 4px; font-size: 11px; }
@@ -42,12 +43,11 @@
         body.railway-theme .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); color: rgba(0,0,0,0.03); pointer-events: none; z-index: 1; user-select: none; display: flex !important; flex-wrap: wrap; justify-content: center; align-items: center; width: 150%; height: 150%; overflow: hidden; }
         body.railway-theme .watermark-text { font-size: 40px; font-weight: bold; margin: 40px; display: inline-block; }
 
-        body.railway-theme .option-row { border: none; margin: 4px 0; padding: 8px; z-index: 2; position: relative; }
-        body.railway-theme .option-row.selected { background: transparent; border: none; }
-
-        body.railway-theme .railway-bottom-bar { display: flex !important; justify-content: space-between; padding: 10px 15px; background: #f8fafc; border-top: 1px solid #cbd5e1; }
-        body.railway-theme .railway-bottom-bar .btn-action { border-radius: 2px; font-size: 11px; padding: 8px 12px; background: #2493D3; color: #fff; font-weight: bold; border: none; cursor: pointer; }
-        body.railway-theme .railway-bottom-bar .btn-outline { background: transparent; border: 1px solid #cbd5e1; color: #1e293b; border-radius: 2px; padding: 8px 12px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        body.railway-theme .railway-bottom-bar { display: flex !important; align-items: center; width: 100%; box-sizing: border-box; padding: 0; background: #f8fafc; border-top: 1px solid #cbd5e1; height: 46px; }
+        body.railway-theme .railway-bottom-bar .btn-outline,
+        body.railway-theme .railway-bottom-bar .btn-action { height: 32px !important; padding: 0 16px !important; font-size: 12px !important; font-weight: bold !important; border-radius: 2px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; cursor: pointer !important; }
+        body.railway-theme .railway-bottom-bar .btn-outline { background: white !important; border: 1px solid #cbd5e1 !important; color: #1e293b !important; }
+        body.railway-theme .railway-bottom-bar .btn-action { background: #2493D3 !important; border: none !important; color: white !important; }
 
         body.railway-theme .palette-panel { padding: 8px; background: white; border-left: 1px solid #cbd5e1; width: 25% !important; flex: 1 !important; min-width: 240px !important; max-width: 320px !important; flex-shrink: 0 !important; }
         body.railway-theme .palette-grid { gap: 6px; }
@@ -806,10 +806,16 @@
                 if(sscLangBox) sscLangBox.style.display = 'none';
                 if(sscPaletteTitle) sscPaletteTitle.style.display = 'none';
                 if(sscZoomBtns) sscZoomBtns.style.display = 'none';
-                if(sscIconActions) sscIconActions.style.display = 'none';
+                if(sscIconActions) sscIconActions.style.display = 'flex';
+                if(toolbarActions) toolbarActions.style.display = 'none';
 
-                if(catTitle) catTitle.innerText = titleText;
-                if(mainTitle) mainTitle.style.display = 'none';
+                let titleText = testData.title || "RRB NTPC TEST";
+                let logoElem = document.querySelector('.logo-text');
+                if(logoElem) logoElem.innerText = "TestiFi";
+                if(catTitle) { catTitle.innerText = titleText; catTitle.style.color = '#e0f2fe'; catTitle.style.display = 'block'; }
+                if(mainTitle) { mainTitle.innerText = titleText; mainTitle.style.color = '#ffffff'; mainTitle.style.display = 'block'; }
+                let rPalTitle = document.getElementById('railwayPaletteTitle');
+                if(rPalTitle) rPalTitle.innerText = titleText;
             } else if (cat.includes('bank') || cat.includes('ibps') || cat.includes('lic')) {
                 document.body.classList.remove('railway-theme');
                 document.body.classList.add('bank-theme');
@@ -1253,7 +1259,8 @@
                 }
             }
 
-            let html = isBank ? '<div class="bank-options-list" style="margin-top: 10px;">' : '<div class="options-table">';
+            let isRailway = document.body.classList.contains('railway-theme');
+            let html = (isBank || isRailway) ? '<div class="options-list-clean" style="margin-top: 15px;">' : '<div class="options-table">';
             optsList.forEach((opt, oIdx) => {
                 let isSel = selectedOptions[currentIndex] === oIdx;
                 let bgStyle = '';
@@ -1293,12 +1300,23 @@
                             </div>
                         </div>
                     `;
+                } else if (isRailway) {
+                    let radioBg = isSel ? '#2493D3' : 'transparent';
+                    let radioBorder = isSel ? '#2493D3' : '#78909C';
+                    let dotDisplay = isSel ? 'block' : 'none';
+                    html += `
+                        <div class="railway-option-row" style="display: flex; align-items: center; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; border-radius: 4px; ${bgStyle}" onclick="selectOption(${oIdx})">
+                            <div style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid ${radioBorder}; background: ${radioBg}; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; box-sizing: border-box;">
+                                <div style="width: 6px; height: 6px; border-radius: 50%; background: white; display: ${dotDisplay};"></div>
+                            </div>
+                            <div style="font-size: 14px; color: #1e293b; font-weight: 500;">
+                                <span>${opt}</span>
+                                ${optFigHtml}
+                            </div>
+                        </div>
+                    `;
                 } else {
-                    let isRailway = document.body.classList.contains('railway-theme');
-                    let radioHtml = isRailway
-                        ? `<div style="width:16px; height:16px; border-radius:50%; border:1px solid ${isSel ? '#2493D3' : '#cbd5e1'}; display:flex; align-items:center; justify-content:center; background:${isSel ? '#2493D3' : 'transparent'};"><div style="width:6px; height:6px; border-radius:50%; background:white; display:${isSel ? 'block' : 'none'};"></div></div>`
-                        : `<input type="radio" name="optGroup" ${isSel ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>`;
-
+                    let radioHtml = `<input type="radio" name="optGroup" ${isSel ? 'checked' : ''} ${isReviewMode ? 'disabled' : ''}>`;
                     html += `
                         <div class="option-tr" style="${bgStyle}" onclick="selectOption(${oIdx})">
                             <div class="option-td-radio">
