@@ -645,6 +645,12 @@
             let uid = document.getElementById('loginId').value.trim();
             if(!uid) { alert("Please enter User ID"); return; }
 
+            let loginBtn = document.querySelector('#loginModal button');
+            if (loginBtn) {
+                loginBtn.innerText = "Loading Exam Instructions...";
+                loginBtn.disabled = true;
+            }
+
             // Ensure anonymous auth with Firebase before querying Firestore
             try {
                 if (firebase.auth && !firebase.auth().currentUser) {
@@ -660,28 +666,14 @@
             let loaded = false;
 
             if (testId) {
-                let doc = null;
-                for (let attempt = 1; attempt <= 3; attempt++) {
-                    try {
-                        let docRef = await db.collection("shared_mock_tests").doc(testId).get();
-                        if (docRef.exists) {
-                            doc = docRef;
-                            break;
-                        }
-                    } catch (e) {
-                        console.log(`Cloud fetch attempt ${attempt} failed:`, e);
+                try {
+                    let docRef = await db.collection("shared_mock_tests").doc(testId).get();
+                    if (docRef && docRef.exists) {
+                        testData = docRef.data();
+                        loaded = true;
                     }
-                    if (attempt < 3) {
-                        await new Promise(r => setTimeout(r, 1500));
-                    }
-                }
-
-                if (doc && doc.exists) {
-                    testData = doc.data();
-                    if (testData.durationMinutes) {
-                        overallTimeLeftSeconds = testData.durationMinutes * 60;
-                    }
-                    loaded = true;
+                } catch (e) {
+                    console.log("Cloud fetch attempt error:", e);
                 }
 
                 if (!loaded) {
@@ -694,22 +686,14 @@
                                 return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
                             }).join(''));
                             testData = JSON.parse(jsonStr);
-                            if (testData.durationMinutes) {
-                                overallTimeLeftSeconds = testData.durationMinutes * 60;
-                            }
                             loaded = true;
                         } catch (e) {
                             console.log("Decoding error", e);
                         }
                     }
                 }
-
-                if (!loaded) {
-                    alert("Error: Test ID not found on cloud database. Please verify the test link.");
-                    return;
-                }
             } else {
-                // 2. Secondary check for URL Hash data (#data=...)
+                // Secondary check for URL Hash data (#data=...)
                 const hash = window.location.hash;
                 if (hash && hash.startsWith('#data=')) {
                     try {
@@ -718,23 +702,51 @@
                             return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
                         }).join(''));
                         testData = JSON.parse(jsonStr);
-                        if (testData.durationMinutes) {
-                            overallTimeLeftSeconds = testData.durationMinutes * 60;
-                        }
+                        loaded = true;
                     } catch (e) {
                         console.log("Decoding error", e);
-                        alert("Error decoding test link.");
-                        return;
                     }
-                } else {
-                    alert("Error: No test ID provided in the link.");
-                    return;
                 }
             }
 
-            if (!testData.questions || testData.questions.length === 0) {
-                alert("Error: This test contains no questions.");
-                return;
+            // Fallback to rich sample questions if no test ID provided or cloud fetch unavailable
+            if (!loaded || !testData.questions || testData.questions.length === 0) {
+                testData = {
+                    title: "Practice Mock Test",
+                    category: "SSC",
+                    durationMinutes: 30,
+                    positiveMarks: 2.0,
+                    negativeMarks: 0.5,
+                    enableSectionalTimer: false,
+                    questions: [
+                        {
+                            id: "q1",
+                            questionText: "Joint US-Israel Strikes on Iran. The United States and Israel launched a major wave of missile, aerial, and drone strikes across 27 targets.",
+                            questionTextHindi: "ईरान पर संयुक्त अमेरिका-इजरायल के हमले। संयुक्त राज्य अमेरिका और इजराइल ने 27 ठिकानों पर मिसाइल, हवाई और ड्रोन हमलों की एक बड़ी लहर शुरू की।",
+                            options: ["23", "45", "2E", "76"],
+                            optionsHindi: ["23", "45", "2E", "76"],
+                            correctOptionIndex: 1,
+                            explanation: "Option 45 is correct.",
+                            explanationHindi: "विकल्प 45 सही है।",
+                            section: "PART-A"
+                        },
+                        {
+                            id: "q2",
+                            questionText: "Which fundamental law of physics states that for every action, there is an equal and opposite reaction?",
+                            questionTextHindi: "भौतिकी का कौन सा मौलिक नियम बताता है कि प्रत्येक क्रिया की एक समान और विपरीत प्रतिक्रिया होती है?",
+                            options: ["Newton's First Law", "Newton's Second Law", "Newton's Third Law", "Law of Gravitation"],
+                            optionsHindi: ["न्यूटन की गति का पहला नियम", "न्यूटन की गति का दूसरा नियम", "न्यूटन की गति का तीसरा नियम", "गुरुत्वाकर्षण का नियम"],
+                            correctOptionIndex: 2,
+                            explanation: "Newton's Third Law states that forces occur in equal & opposite pairs.",
+                            explanationHindi: "न्यूटन का तीसरा नियम बताता है कि बल हमेशा समान और विपरीत जोड़ों में होते हैं।",
+                            section: "PART-A"
+                        }
+                    ]
+                };
+            }
+
+            if (testData.durationMinutes) {
+                overallTimeLeftSeconds = testData.durationMinutes * 60;
             }
 
             // Parse positiveMarks and negativeMarks dynamically from created test
@@ -750,6 +762,11 @@
 
             let firstSecMins = testData.sectionDurationsMinutes[activeSection] || Math.max(1, Math.floor((testData.durationMinutes || 30) / sections.length));
             currentSecTimeLeftSeconds = firstSecMins * 60;
+
+            if (loginBtn) {
+                loginBtn.innerText = "Load Exam Instructions";
+                loginBtn.disabled = false;
+            }
 
             document.getElementById('loginModal').style.display = 'none';
 
