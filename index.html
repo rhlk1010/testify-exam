@@ -90,12 +90,13 @@
         body.bank-theme #totalAnsweredBadge { display: none; }
 
         body.bank-theme .q-title { display: none; }
-        body.bank-theme .q-box { border: 1px solid #ECEFF1; border-radius: 4px; padding: 12px; background: white; flex-direction: column; overflow-y: auto; }
+        body.bank-theme .q-box { border: 1px solid #ECEFF1; border-radius: 4px; padding: 12px; background: white; flex-direction: column; overflow: hidden; position: relative; }
         body.bank-theme #bankQuestionSubHeader { display: flex !important; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px; }
 
         body.bank-theme .split-left { flex: 1; overflow-y: auto; padding-right: 12px; display: block; }
         body.bank-theme .split-right { flex: 1; overflow-y: auto; padding-left: 12px; border-left: 1px solid #CFD8DC; display: block; }
         body.bank-theme .bank-split-container { display: flex; flex-direction: row; width: 100%; height: 100%; overflow: hidden; }
+        body.bank-theme #bankSplitContainer { flex: 1; min-height: 0; }
 
         body.bank-theme .options-table { border: 1px solid #ECEFF1; margin-top: 14px; }
         body.bank-theme .option-td-radio { border-right: 1px solid #ECEFF1; border-bottom: 1px solid #ECEFF1; padding: 10px 8px; }
@@ -1080,9 +1081,9 @@
                     existingSplit.id = 'bankSplitContainer';
                     existingSplit.style.cssText = "width: 100%; height: 100%; overflow: hidden;";
                     let qBox = document.querySelector('.q-box');
-                    qBox.insertBefore(existingSplit, qBox.firstChild);
+                    qBox.appendChild(existingSplit); // append to end of q-box, ensuring it's beneath headers/watermarks if any
                 }
-                existingSplit.style.display = 'block';
+                existingSplit.style.display = 'flex';
                 existingSplit.innerHTML = splitHtml;
                 let optContainer = document.getElementById('optionsList');
                 if (optContainer) {
