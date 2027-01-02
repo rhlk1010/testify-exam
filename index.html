@@ -90,7 +90,7 @@
         body.bank-theme #totalAnsweredBadge { display: none; }
 
         body.bank-theme .q-title { display: none; }
-        body.bank-theme .q-box { border: 1px solid #ECEFF1; border-radius: 4px; padding: 12px; background: white; flex-direction: column; overflow: hidden; position: relative; }
+        body.bank-theme .q-box { border: 1px solid #ECEFF1; border-radius: 4px; padding: 12px; background: white; flex-direction: column; overflow: hidden; position: relative; display: flex; }
         body.bank-theme #bankQuestionSubHeader { display: flex !important; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px; }
 
         body.bank-theme .split-left { flex: 1; overflow-y: auto; padding-right: 12px; display: block; }
@@ -416,7 +416,7 @@
                     </div>
                 </div>
 
-                <div class="q-box" style="padding-top: 0;">
+                <div class="q-box" style="padding-top: 0; display: flex; flex-direction: column;">
                     <div style="display: none; justify-content: space-between; align-items: center; padding: 10px 15px; margin: 0 -15px 15px -15px; border-bottom: 1px solid #cbd5e1;" id="railwayQuestionHeadingBox">
                         <span id="railwayQuestionHeading" style="font-weight: bold; font-size: 15px; color: black;">Question No. 1</span>
                         <div id="railwayMarksDisplay" style="font-size: 11px; color: #475569; font-weight: bold;"></div>
