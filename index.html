@@ -49,7 +49,7 @@
         body.railway-theme .railway-bottom-bar .btn-action { border-radius: 2px; font-size: 11px; padding: 8px 12px; background: #2493D3; color: #fff; font-weight: bold; border: none; cursor: pointer; }
         body.railway-theme .railway-bottom-bar .btn-outline { background: transparent; border: 1px solid #cbd5e1; color: #1e293b; border-radius: 2px; padding: 8px 12px; font-size: 11px; font-weight: bold; cursor: pointer; }
 
-        body.railway-theme .palette-panel { padding: 8px; background: white; border-left: 1px solid #cbd5e1; }
+        body.railway-theme .palette-panel { padding: 8px; background: white; border-left: 1px solid #cbd5e1; width: 25% !important; flex: 1 !important; min-width: 240px !important; max-width: 320px !important; flex-shrink: 0 !important; }
         body.railway-theme .palette-grid { gap: 6px; }
         body.railway-theme .palette-cell { width: 34px; height: 34px; font-size: 13px; display: inline-flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; position: relative; }
 
@@ -103,7 +103,7 @@
         body.bank-theme .option-td-text { border-bottom: 1px solid #ECEFF1; padding: 10px 8px; }
         body.bank-theme .option-tr.selected { background: transparent; }
 
-        body.bank-theme .palette-panel { background: #E0F7FA; padding: 8px; width: 260px; }
+        body.bank-theme .palette-panel { background: #E0F7FA; padding: 8px; width: 25% !important; flex: 1 !important; min-width: 240px !important; max-width: 320px !important; flex-shrink: 0 !important; }
         body.bank-theme .palette-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
         body.bank-theme .palette-cell { width: 32px; height: 32px; font-size: 11px; border-radius: 3px; font-weight: bold; border: 1px solid #B0BEC5; color: black; background: white; }
         body.bank-theme .palette-cell.active { border: 2px solid #00838F; }
@@ -131,9 +131,10 @@
         .btn-action { background: #2563EB; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; height: 28px; font-size: 11px; }
         #toolbarActions { display: flex; gap: 6px; align-items: center; justify-content: center; flex: 1; }
 
-        .workspace { display: flex; height: calc(100vh - 110px); }
-        .question-panel { flex: 3; padding: 20px; background: #fff; overflow-y: auto; border-right: 1px solid #cbd5e1; }
-        .palette-panel { flex: 1; background: #f8fafc; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; }
+        .workspace { display: flex; height: calc(100vh - 110px); width: 100%; }
+        .question-container { flex: 3 !important; width: 75% !important; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-right: 1px solid #cbd5e1; }
+        .question-panel { padding: 20px; background: #fff; overflow-y: auto; flex: 1; }
+        .palette-panel { flex: 1 !important; width: 25% !important; min-width: 240px !important; max-width: 320px !important; flex-shrink: 0 !important; background: #f8fafc; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; border-left: 1px solid #cbd5e1; box-sizing: border-box; }
 
         .q-title { font-size: 15px; font-weight: bold; color: #0f172a; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
         .q-box { border: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; border-radius: 6px; background: #fff; overflow: hidden; }
@@ -382,8 +383,8 @@
     <!-- MAIN WORKSPACE FLEX CONTAINER -->
     <div class="workspace" id="workspace" style="flex: 1; display: flex; flex-direction: row; overflow: hidden; position: relative;">
 
-        <!-- LEFT: QUESTION AREA CONTAINER (Panel + Bottom Bar) -->
-        <div class="question-container" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-right: 1px solid #cbd5e1;">
+        <!-- LEFT: QUESTION AREA CONTAINER (3/4th width = 75%) -->
+        <div class="question-container" style="flex: 3; width: 75%; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-right: 1px solid #cbd5e1;">
 
             <div class="question-panel" id="questionPanelMain" style="flex: 1; overflow-y: auto; padding: 15px 20px;">
                 <div class="q-title" id="bankQuestionSubHeader" style="display: none;">
@@ -478,8 +479,8 @@
         <!-- DIVIDER BUTTON TO TOGGLE SIDEBAR -->
         <div id="paletteToggleBtn" onclick="togglePalette()" style="width: 16px; background: #334155; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; font-weight: bold; user-select: none; z-index: 5;">❯</div>
 
-        <!-- RIGHT: PALETTE PANEL -->
-        <div class="palette-panel" style="width: 275px; flex-shrink: 0; background: #f8fafc; border-left: 1px solid #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; padding: 12px;">
+        <!-- RIGHT: PALETTE PANEL (1/4th width = 25%) -->
+        <div class="palette-panel" style="flex: 1; width: 25%; min-width: 240px; max-width: 320px; flex-shrink: 0; background: #f8fafc; border-left: 1px solid #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; padding: 12px;">
             <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column;">
                 <div id="bankProfileBox" style="display: none; margin-bottom: 12px; background: #fff; border: 1px solid #B2EBF2; border-radius: 6px; padding: 10px;">
                     <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
