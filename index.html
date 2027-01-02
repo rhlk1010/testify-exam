@@ -532,13 +532,21 @@
                     </div>
                 </div>
 
-                <div id="sscAnalysisBox" style="border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; overflow: hidden; margin-top: 15px;">
-                    <div id="analysisTitle" style="background: #e2e8f0; padding: 6px 10px; font-size: 12px; font-weight: bold;">PART-A Analysis</div>
-                    <div style="padding: 8px 10px; display: flex; justify-content: space-between; font-size: 12px; border-bottom: 1px solid #e2e8f0;">
-                        <span>Answered</span><strong id="statAnswered" style="background: #facc15; padding: 0 6px;">0</strong>
+                <div id="sscAnalysisBox" style="border: 1px solid #94a3b8; background: #fff; border-radius: 4px; overflow: hidden; margin-top: 10px; margin-bottom: 6px; flex-shrink: 0;">
+                    <div id="analysisTitle" style="background: #d1d5db; color: #0f172a; padding: 6px 10px; font-size: 13px; font-weight: bold; text-align: center; border-bottom: 1px solid #94a3b8;">
+                        PART-A Analysis
                     </div>
-                    <div style="padding: 8px 10px; display: flex; justify-content: space-between; font-size: 12px;">
-                        <span>Not Answered</span><strong id="statNotAnswered" style="background: #facc15; padding: 0 6px;">0</strong>
+                    <div style="padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500; border-bottom: 1px solid #e2e8f0;">
+                        <span style="color: #1e293b;">Answered</span>
+                        <strong id="statAnswered" style="background: #facc15; color: #000; padding: 1px 8px; border-radius: 2px; font-size: 12px; min-width: 24px; text-align: center;">0</strong>
+                    </div>
+                    <div style="padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500; border-bottom: 1px solid #e2e8f0;">
+                        <span style="color: #1e293b;">Not Answered</span>
+                        <strong id="statNotAnswered" style="background: #facc15; color: #dc2626; padding: 1px 8px; border-radius: 2px; font-size: 12px; min-width: 24px; text-align: center;">0</strong>
+                    </div>
+                    <div style="padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500;">
+                        <span style="color: #1e293b;">Mark for Review</span>
+                        <strong id="statMarkedForReview" style="background: #facc15; color: #000; padding: 1px 8px; border-radius: 2px; font-size: 12px; min-width: 24px; text-align: center;">0</strong>
                     </div>
                 </div>
                 <div id="bankBottomSideButtons" style="display: none; flex-direction: column; gap: 6px; margin-top: 15px;">
@@ -1483,38 +1491,47 @@
         }
 
         function updateAnalysis() {
-            let ansCount = 0;
-            let notAnsCount = 0;
-            let markedCount = 0;
-
             let sectionQuestions = testData.questions.filter(q => (q.section || "PART-A") === activeSection);
+
+            let ansCount = 0;
+            let markedCount = 0;
 
             sectionQuestions.forEach((q) => {
                 let globalIdx = testData.questions.indexOf(q);
                 let isAns = selectedOptions.hasOwnProperty(globalIdx);
                 let isMarked = markedReviews.has(globalIdx);
-                let isVisited = visitedQuestions.has(globalIdx);
 
                 if (isAns) {
                     ansCount++;
-                } else if (isVisited) {
-                    notAnsCount++;
-                } else if (isMarked) {
+                }
+                if (isMarked) {
                     markedCount++;
                 }
             });
 
-            document.getElementById('statAnswered').innerText = ansCount;
-            document.getElementById('statNotAnswered').innerText = notAnsCount;
+            let notAnsCount = sectionQuestions.length - ansCount;
+
+            let statAns = document.getElementById('statAnswered');
+            if (statAns) statAns.innerText = ansCount;
+
+            let statNotAns = document.getElementById('statNotAnswered');
+            if (statNotAns) statNotAns.innerText = notAnsCount;
+
+            let statMarked = document.getElementById('statMarkedForReview');
+            if (statMarked) statMarked.innerText = markedCount;
 
             let totalAns = Object.keys(selectedOptions).length;
             let badge = document.getElementById('totalAnsweredBadge');
-            if(badge) badge.innerText = totalAns;
+            if (badge) badge.innerText = totalAns;
 
             if (document.body.classList.contains('railway-theme')) {
-                document.getElementById('rStatAns').innerText = ansCount;
-                document.getElementById('rStatNotAns').innerText = notAnsCount;
-                document.getElementById('rStatMark').innerText = markedCount;
+                let visitedNotAns = sectionQuestions.filter(q => {
+                    let gIdx = testData.questions.indexOf(q);
+                    return visitedQuestions.has(gIdx) && !selectedOptions.hasOwnProperty(gIdx);
+                }).length;
+                let rAns = document.getElementById('rStatAns'); if(rAns) rAns.innerText = ansCount;
+                let rNotAns = document.getElementById('rStatNotAns'); if(rNotAns) rNotAns.innerText = visitedNotAns;
+                let rMark = document.getElementById('rStatMark'); if(rMark) rMark.innerText = markedCount;
             } else if (document.body.classList.contains('bank-theme')) {
                 let notVisCount = sectionQuestions.filter(q => !visitedQuestions.has(testData.questions.indexOf(q))).length;
                 let ansMarkedCount = sectionQuestions.filter(q => selectedOptions.hasOwnProperty(testData.questions.indexOf(q)) && markedReviews.has(testData.questions.indexOf(q))).length;
