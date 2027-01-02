@@ -456,18 +456,6 @@
                 </div>
             </div>
 
-            <div class="railway-bottom-bar" style="display: none; align-items: center; justify-content: space-between; padding: 10px 15px; background: #f8fafc; border-top: 1px solid #cbd5e1;">
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <button class="btn-outline" onclick="toggleReview()">Mark for Review & Next</button>
-                    <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
-                </div>
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <button class="btn-outline" onclick="previousQuestion()">Previous</button>
-                    <button class="btn-action" onclick="saveAndNext()">Save & Next</button>
-                    <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="opacity: 0.8;">Submit</button>
-                </div>
-            </div>
-
             <div id="sscBottomBar" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: #f1f5f9; border-top: 1px solid #cbd5e1;">
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <button class="btn-action" style="background: #2563EB;" id="btnMarkReview" onclick="toggleReview()">Mark for Review</button>
@@ -562,6 +550,23 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- RAILWAY BOTTOM ACTION BAR (Full width 75%/25% split matching Image 2) -->
+    <div class="railway-bottom-bar" style="display: none; align-items: center; width: 100%; box-sizing: border-box; padding: 0; background: #f8fafc; border-top: 1px solid #cbd5e1; flex-shrink: 0;">
+        <div style="flex: 3; width: 75%; display: flex; align-items: center; justify-content: space-between; padding: 8px 15px; border-right: 1px solid #cbd5e1; box-sizing: border-box;">
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn-outline" onclick="toggleReview(); saveAndNext();">Mark for Review & Next</button>
+                <button class="btn-outline" onclick="clearResponse()">Clear Response</button>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn-outline" onclick="previousQuestion()">Previous</button>
+                <button class="btn-action" onclick="saveAndNext()" style="background: #2493D3; color: white; font-weight: bold; border: none; padding: 8px 16px; border-radius: 2px; cursor: pointer;">Save & Next</button>
+            </div>
+        </div>
+        <div style="flex: 1; width: 25%; min-width: 240px; max-width: 320px; display: flex; justify-content: center; align-items: center; background: #e0f2fe; padding: 8px 15px; box-sizing: border-box;">
+            <button class="btn-action" id="railwaySubmitBtn" onclick="openSubmitSectionModal()" style="background: #2493D3; color: white; border: none; padding: 8px 24px; border-radius: 2px; font-weight: bold; width: 100%; font-size: 13px; cursor: pointer;">Submit</button>
+        </div>
     </div>
 </div>
 
